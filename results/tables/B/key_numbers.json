@@ -1052,5 +1052,410 @@
       0.1545
     ],
     "rozdiel_nesep_max_abs": 0.2357
+  },
+  "B8a_rotacie": {
+    "SEA": {
+      "rotácií": 108528,
+      "medián plán. otočky (min)": 64.0,
+      "P(odlet >15 | prílet >15)": 0.558,
+      "P(odlet >15 | prílet ≤15)": 0.074,
+      "corr(prílet, odlet)": 0.592,
+      "sklon odlet ~ prenesené": 1.185,
+      "podiel LateAircraft v min. odletu": 0.402
+    },
+    "PDX": {
+      "rotácií": 45871,
+      "medián plán. otočky (min)": 55.0,
+      "P(odlet >15 | prílet >15)": 0.635,
+      "P(odlet >15 | prílet ≤15)": 0.063,
+      "corr(prílet, odlet)": 0.659,
+      "sklon odlet ~ prenesené": 1.15,
+      "podiel LateAircraft v min. odletu": 0.45
+    },
+    "SFO": {
+      "rotácií": 131407,
+      "medián plán. otočky (min)": 65.0,
+      "P(odlet >15 | prílet >15)": 0.6,
+      "P(odlet >15 | prílet ≤15)": 0.078,
+      "corr(prílet, odlet)": 0.67,
+      "sklon odlet ~ prenesené": 1.102,
+      "podiel LateAircraft v min. odletu": 0.516
+    },
+    "SJC": {
+      "rotácií": 40622,
+      "medián plán. otočky (min)": 40.0,
+      "P(odlet >15 | prílet >15)": 0.816,
+      "P(odlet >15 | prílet ≤15)": 0.072,
+      "corr(prílet, odlet)": 0.791,
+      "sklon odlet ~ prenesené": 1.12,
+      "podiel LateAircraft v min. odletu": 0.596
+    },
+    "LAX": {
+      "rotácií": 169433,
+      "medián plán. otočky (min)": 60.0,
+      "P(odlet >15 | prílet >15)": 0.625,
+      "P(odlet >15 | prílet ≤15)": 0.083,
+      "corr(prílet, odlet)": 0.621,
+      "sklon odlet ~ prenesené": 1.131,
+      "podiel LateAircraft v min. odletu": 0.447
+    },
+    "SAN": {
+      "rotácií": 68569,
+      "medián plán. otočky (min)": 48.0,
+      "P(odlet >15 | prílet >15)": 0.758,
+      "P(odlet >15 | prílet ≤15)": 0.079,
+      "corr(prílet, odlet)": 0.718,
+      "sklon odlet ~ prenesené": 1.133,
+      "podiel LateAircraft v min. odletu": 0.499
+    },
+    "spolu": {
+      "rotácií": 564430,
+      "medián plán. otočky (min)": 58.0,
+      "P(odlet >15 | prílet >15)": 0.631,
+      "P(odlet >15 | prílet ≤15)": 0.077,
+      "corr(prílet, odlet)": 0.654,
+      "sklon odlet ~ prenesené": 1.128,
+      "podiel LateAircraft v min. odletu": 0.477
+    }
+  },
+  "B8b": {
+    "SEA|Jasno": [
+      1.38,
+      24166
+    ],
+    "SEA|Dážď slabý": [
+      3.7,
+      3967
+    ],
+    "SEA|Dážď stredný/silný": [
+      10.09,
+      404
+    ],
+    "SEA|Hmla": [
+      19.65,
+      1115
+    ],
+    "SEA|Sneh": [
+      16.6,
+      95
+    ],
+    "PDX|Jasno": [
+      1.61,
+      16199
+    ],
+    "PDX|Dážď slabý": [
+      2.0,
+      2552
+    ],
+    "PDX|Dážď stredný/silný": [
+      5.76,
+      169
+    ],
+    "PDX|Hmla": [
+      3.42,
+      381
+    ],
+    "PDX|Sneh": [
+      6.3,
+      96
+    ],
+    "SFO|Jasno": [
+      7.12,
+      34941
+    ],
+    "SFO|Dážď slabý": [
+      28.87,
+      1124
+    ],
+    "SFO|Dážď stredný/silný": [
+      33.84,
+      300
+    ],
+    "SFO|Hmla": [
+      13.42,
+      1215
+    ],
+    "SJC|Jasno": [
+      3.96,
+      15714
+    ],
+    "SJC|Dážď slabý": [
+      3.69,
+      669
+    ],
+    "SJC|Dážď stredný/silný": [
+      10.43,
+      67
+    ],
+    "SJC|Hmla": [
+      4.2,
+      1133
+    ],
+    "LAX|Jasno": [
+      3.06,
+      32822
+    ],
+    "LAX|Dážď slabý": [
+      21.9,
+      802
+    ],
+    "LAX|Dážď stredný/silný": [
+      29.33,
+      152
+    ],
+    "LAX|Hmla": [
+      3.83,
+      3183
+    ],
+    "SAN|Jasno": [
+      5.13,
+      21848
+    ],
+    "SAN|Dážď slabý": [
+      7.67,
+      478
+    ],
+    "SAN|Dážď stredný/silný": [
+      29.56,
+      68
+    ],
+    "SAN|Hmla": [
+      13.73,
+      527
+    ]
+  },
+  "B8c_prenos": {
+    "SEA->PDX": [
+      6.84,
+      1.48,
+      13.06,
+      339
+    ],
+    "SEA->SFO": [
+      3.4,
+      -0.16,
+      7.04,
+      1156
+    ],
+    "SEA->SJC": [
+      2.01,
+      -0.91,
+      4.78,
+      492
+    ],
+    "SEA->LAX": [
+      1.62,
+      -0.58,
+      3.79,
+      1033
+    ],
+    "SEA->SAN": [
+      6.72,
+      2.52,
+      11.79,
+      486
+    ],
+    "PDX->SEA": [
+      1.74,
+      -1.48,
+      5.79,
+      257
+    ],
+    "PDX->SFO": [
+      -0.52,
+      -3.12,
+      2.47,
+      707
+    ],
+    "PDX->SJC": [
+      4.86,
+      0.77,
+      9.41,
+      295
+    ],
+    "PDX->LAX": [
+      -1.88,
+      -3.88,
+      0.44,
+      449
+    ],
+    "PDX->SAN": [
+      2.36,
+      -0.58,
+      5.46,
+      205
+    ],
+    "SFO->SEA": [
+      9.65,
+      3.54,
+      17.66,
+      363
+    ],
+    "SFO->PDX": [
+      13.12,
+      5.5,
+      21.92,
+      230
+    ],
+    "SFO->LAX": [
+      17.42,
+      11.06,
+      24.92,
+      748
+    ],
+    "SFO->SAN": [
+      29.59,
+      23.35,
+      36.08,
+      363
+    ],
+    "SJC->SEA": [
+      0.93,
+      -2.55,
+      4.83,
+      279
+    ],
+    "SJC->PDX": [
+      4.2,
+      0.18,
+      9.78,
+      260
+    ],
+    "SJC->LAX": [
+      0.25,
+      -2.44,
+      3.73,
+      348
+    ],
+    "SJC->SAN": [
+      0.34,
+      -2.02,
+      2.85,
+      470
+    ],
+    "LAX->SEA": [
+      2.68,
+      0.54,
+      5.17,
+      749
+    ],
+    "LAX->PDX": [
+      3.04,
+      -0.36,
+      7.05,
+      345
+    ],
+    "LAX->SFO": [
+      4.55,
+      0.95,
+      9.44,
+      1263
+    ],
+    "LAX->SJC": [
+      2.37,
+      -1.16,
+      5.83,
+      404
+    ],
+    "LAX->SAN": [
+      8.14,
+      3.54,
+      12.82,
+      302
+    ],
+    "SAN->SEA": [
+      0.2,
+      -3.55,
+      4.79,
+      123
+    ],
+    "SAN->PDX": [
+      5.21,
+      -3.57,
+      15.65,
+      58
+    ],
+    "SAN->SFO": [
+      0.39,
+      -4.31,
+      6.32,
+      252
+    ],
+    "SAN->SJC": [
+      3.42,
+      -1.33,
+      7.99,
+      177
+    ],
+    "SAN->LAX": [
+      5.18,
+      -0.4,
+      11.11,
+      94
+    ]
+  },
+  "B8c_mantel": {
+    "adj_chain": [
+      -0.158,
+      0.7417
+    ],
+    "adj_dist": [
+      -0.066,
+      0.5944
+    ],
+    "adj_flights": [
+      0.601,
+      0.0444
+    ]
+  },
+  "B8d": {
+    "LAX|dovezené počasie (podiel príletov)": [
+      0.029,
+      1
+    ],
+    "LAX|počasie susedov (adj_flights)": [
+      0.017,
+      3
+    ],
+    "PDX|dovezené počasie (podiel príletov)": [
+      0.041,
+      4
+    ],
+    "PDX|počasie susedov (adj_flights)": [
+      0.059,
+      4
+    ],
+    "SAN|dovezené počasie (podiel príletov)": [
+      0.07,
+      3
+    ],
+    "SAN|počasie susedov (adj_flights)": [
+      0.071,
+      3
+    ],
+    "SEA|dovezené počasie (podiel príletov)": [
+      0.038,
+      6
+    ],
+    "SEA|počasie susedov (adj_flights)": [
+      0.045,
+      4
+    ],
+    "SFO|dovezené počasie (podiel príletov)": [
+      0.014,
+      0
+    ],
+    "SFO|počasie susedov (adj_flights)": [
+      0.025,
+      0
+    ],
+    "SJC|dovezené počasie (podiel príletov)": [
+      0.011,
+      6
+    ],
+    "SJC|počasie susedov (adj_flights)": [
+      0.012,
+      1
+    ]
   }
 }
