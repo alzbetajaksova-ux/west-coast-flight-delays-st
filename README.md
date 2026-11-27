@@ -116,7 +116,7 @@ src/baselines/     persistence, sezónny, sezónny+AR(1), VARX, hodnotenie    (A
 src/analysis/spatial/, src/graph/                                          (B)
 src/models/tgcn/, src/models/convlstm/, src/eval/                           (C)
 src/grid/, src/models/cnn_lstm/                                            (D)
-notebooks/         01_temporal.ipynb (A)
+notebooks/         01_temporal.ipynb (A), 02_spatial.ipynb (B)
 results/           preds_*.npz, tables/A|B, figures/A|B
 report/            01_data_a_casova_analyza.md (A), 02_priestorova_analyza_a_zavery.md (B)
 ```
