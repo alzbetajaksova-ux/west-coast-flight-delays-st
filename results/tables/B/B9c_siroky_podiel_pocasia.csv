@@ -1,0 +1,8 @@
+letisko,minút spolu,WeatherDelay (priame),+ nadbytok NAS pri počasí (odlet/cieľ),+ nadbytok LateAircraft z lietadiel z počasia,širší odhad spolu,podiel odletov s počasím (odlet/cieľ),podiel odletov s lietadlom z počasia
+SEA,1.222e+06,0.03834,0.03329,0.005558,0.07719,0.197,0.01707
+PDX,4.728e+05,0.01495,0.03078,0.01033,0.05606,0.1882,0.02678
+SFO,2.36e+06,0.01413,0.01601,0.005114,0.03526,0.09298,0.02185
+SJC,4.882e+05,0.008242,0.01585,0.00961,0.0337,0.141,0.03005
+LAX,2.151e+06,0.0123,0.01633,0.00546,0.03409,0.1317,0.01459
+SAN,8.885e+05,0.01557,0.02364,0.01085,0.05006,0.07572,0.02236
+spolu,7.582e+06,0.01735,0.01977,0.006704,0.04382,0.1336,0.01988

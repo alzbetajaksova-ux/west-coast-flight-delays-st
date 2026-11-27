@@ -1457,5 +1457,354 @@
       0.012,
       1
     ]
+  },
+  "B9a_odlety": {
+    "SEA|Dážď slabý": {
+      "nadbytok": 0.55,
+      "WeatherDelay": -0.04,
+      "NASDelay": 0.54,
+      "LateAircraftDelay": -0.19,
+      "CarrierDelay": 0.23
+    },
+    "SEA|Dážď stredný/silný": {
+      "nadbytok": 2.99,
+      "WeatherDelay": 0.96,
+      "NASDelay": 0.58,
+      "LateAircraftDelay": 1.01,
+      "CarrierDelay": 0.45
+    },
+    "SEA|Hmla": {
+      "nadbytok": 13.51,
+      "WeatherDelay": 2.93,
+      "NASDelay": 2.82,
+      "LateAircraftDelay": 6.08,
+      "CarrierDelay": 1.69
+    },
+    "SEA|Sneh": {
+      "nadbytok": 18.23,
+      "WeatherDelay": 4.77,
+      "NASDelay": 10.2,
+      "LateAircraftDelay": 2.97,
+      "CarrierDelay": 0.31
+    },
+    "PDX|Dážď slabý": {
+      "nadbytok": -0.23,
+      "WeatherDelay": -0.01,
+      "NASDelay": 0.32,
+      "LateAircraftDelay": -0.16,
+      "CarrierDelay": -0.4
+    },
+    "PDX|Dážď stredný/silný": {
+      "nadbytok": 0.47,
+      "WeatherDelay": -0.1,
+      "NASDelay": 0.18,
+      "LateAircraftDelay": -0.33,
+      "CarrierDelay": 0.72
+    },
+    "PDX|Hmla": {
+      "nadbytok": 1.2,
+      "WeatherDelay": 0.47,
+      "NASDelay": 0.5,
+      "LateAircraftDelay": -0.6,
+      "CarrierDelay": 0.83
+    },
+    "PDX|Sneh": {
+      "nadbytok": 7.77,
+      "WeatherDelay": 1.48,
+      "NASDelay": 4.12,
+      "LateAircraftDelay": 0.9,
+      "CarrierDelay": 1.27
+    },
+    "SFO|Dážď slabý": {
+      "nadbytok": 15.9,
+      "WeatherDelay": 0.54,
+      "NASDelay": 3.72,
+      "LateAircraftDelay": 9.84,
+      "CarrierDelay": 1.77
+    },
+    "SFO|Dážď stredný/silný": {
+      "nadbytok": 20.36,
+      "WeatherDelay": 1.05,
+      "NASDelay": 5.66,
+      "LateAircraftDelay": 10.94,
+      "CarrierDelay": 2.72
+    },
+    "SFO|Hmla": {
+      "nadbytok": 5.91,
+      "WeatherDelay": 0.0,
+      "NASDelay": 0.07,
+      "LateAircraftDelay": 4.75,
+      "CarrierDelay": 1.09
+    },
+    "SJC|Dážď slabý": {
+      "nadbytok": 1.1,
+      "WeatherDelay": 0.02,
+      "NASDelay": 0.31,
+      "LateAircraftDelay": 0.13,
+      "CarrierDelay": 0.66
+    },
+    "SJC|Dážď stredný/silný": {
+      "nadbytok": 10.48,
+      "WeatherDelay": 0.44,
+      "NASDelay": 0.09,
+      "LateAircraftDelay": 5.29,
+      "CarrierDelay": 4.44
+    },
+    "SJC|Hmla": {
+      "nadbytok": -0.35,
+      "WeatherDelay": 0.02,
+      "NASDelay": 0.18,
+      "LateAircraftDelay": -0.36,
+      "CarrierDelay": -0.17
+    },
+    "LAX|Dážď slabý": {
+      "nadbytok": 7.78,
+      "WeatherDelay": 0.49,
+      "NASDelay": 1.57,
+      "LateAircraftDelay": 3.91,
+      "CarrierDelay": 1.81
+    },
+    "LAX|Dážď stredný/silný": {
+      "nadbytok": 14.77,
+      "WeatherDelay": 0.64,
+      "NASDelay": 2.7,
+      "LateAircraftDelay": 9.73,
+      "CarrierDelay": 1.72
+    },
+    "LAX|Hmla": {
+      "nadbytok": 0.15,
+      "WeatherDelay": 0.06,
+      "NASDelay": 0.22,
+      "LateAircraftDelay": -0.52,
+      "CarrierDelay": 0.39
+    },
+    "SAN|Dážď slabý": {
+      "nadbytok": -0.72,
+      "WeatherDelay": 0.16,
+      "NASDelay": 0.2,
+      "LateAircraftDelay": -0.89,
+      "CarrierDelay": -0.16
+    },
+    "SAN|Dážď stredný/silný": {
+      "nadbytok": 12.22,
+      "WeatherDelay": 1.71,
+      "NASDelay": 4.23,
+      "LateAircraftDelay": 7.34,
+      "CarrierDelay": -1.02
+    },
+    "SAN|Hmla": {
+      "nadbytok": 6.94,
+      "WeatherDelay": 0.39,
+      "NASDelay": 1.77,
+      "LateAircraftDelay": 4.41,
+      "CarrierDelay": 0.37
+    }
+  },
+  "B9b_prilety": {
+    "SEA|Dážď slabý": {
+      "nadbytok": 0.48,
+      "WeatherDelay": -0.02,
+      "NASDelay": 0.68,
+      "LateAircraftDelay": -0.04,
+      "CarrierDelay": -0.14
+    },
+    "SEA|Dážď stredný/silný": {
+      "nadbytok": 3.93,
+      "WeatherDelay": 0.12,
+      "NASDelay": 3.71,
+      "LateAircraftDelay": 0.29,
+      "CarrierDelay": -0.17
+    },
+    "SEA|Hmla": {
+      "nadbytok": 9.73,
+      "WeatherDelay": 1.1,
+      "NASDelay": 6.75,
+      "LateAircraftDelay": 1.42,
+      "CarrierDelay": 0.46
+    },
+    "SEA|Sneh": {
+      "nadbytok": 6.43,
+      "WeatherDelay": -0.0,
+      "NASDelay": 1.88,
+      "LateAircraftDelay": 1.12,
+      "CarrierDelay": 3.39
+    },
+    "PDX|Dážď slabý": {
+      "nadbytok": -0.88,
+      "WeatherDelay": -0.26,
+      "NASDelay": 0.22,
+      "LateAircraftDelay": -0.53,
+      "CarrierDelay": -0.33
+    },
+    "PDX|Dážď stredný/silný": {
+      "nadbytok": 0.03,
+      "WeatherDelay": -0.07,
+      "NASDelay": 0.02,
+      "LateAircraftDelay": -0.04,
+      "CarrierDelay": 0.11
+    },
+    "PDX|Hmla": {
+      "nadbytok": -2.52,
+      "WeatherDelay": 0.01,
+      "NASDelay": 0.08,
+      "LateAircraftDelay": -1.82,
+      "CarrierDelay": -0.8
+    },
+    "PDX|Sneh": {
+      "nadbytok": 4.61,
+      "WeatherDelay": 0.75,
+      "NASDelay": 2.32,
+      "LateAircraftDelay": 1.24,
+      "CarrierDelay": 0.31
+    },
+    "SFO|Dážď slabý": {
+      "nadbytok": 25.37,
+      "WeatherDelay": 0.62,
+      "NASDelay": 21.0,
+      "LateAircraftDelay": 2.68,
+      "CarrierDelay": 1.05
+    },
+    "SFO|Dážď stredný/silný": {
+      "nadbytok": 43.76,
+      "WeatherDelay": 2.32,
+      "NASDelay": 35.11,
+      "LateAircraftDelay": 4.99,
+      "CarrierDelay": 1.34
+    },
+    "SFO|Hmla": {
+      "nadbytok": 10.14,
+      "WeatherDelay": 0.24,
+      "NASDelay": 9.59,
+      "LateAircraftDelay": 1.12,
+      "CarrierDelay": -0.82
+    },
+    "SJC|Dážď slabý": {
+      "nadbytok": 0.67,
+      "WeatherDelay": -0.06,
+      "NASDelay": 0.89,
+      "LateAircraftDelay": -0.53,
+      "CarrierDelay": 0.41
+    },
+    "SJC|Dážď stredný/silný": {
+      "nadbytok": 4.21,
+      "WeatherDelay": 0.05,
+      "NASDelay": 4.99,
+      "LateAircraftDelay": -0.43,
+      "CarrierDelay": -0.36
+    },
+    "SJC|Hmla": {
+      "nadbytok": -1.9,
+      "WeatherDelay": 0.17,
+      "NASDelay": -0.3,
+      "LateAircraftDelay": -1.3,
+      "CarrierDelay": -0.44
+    },
+    "LAX|Dážď slabý": {
+      "nadbytok": 9.33,
+      "WeatherDelay": -0.0,
+      "NASDelay": 6.86,
+      "LateAircraftDelay": 1.64,
+      "CarrierDelay": 0.82
+    },
+    "LAX|Dážď stredný/silný": {
+      "nadbytok": 14.73,
+      "WeatherDelay": -0.04,
+      "NASDelay": 12.27,
+      "LateAircraftDelay": 2.33,
+      "CarrierDelay": 0.18
+    },
+    "LAX|Hmla": {
+      "nadbytok": -1.51,
+      "WeatherDelay": -0.07,
+      "NASDelay": -0.07,
+      "LateAircraftDelay": -1.31,
+      "CarrierDelay": -0.07
+    },
+    "SAN|Dážď slabý": {
+      "nadbytok": 1.19,
+      "WeatherDelay": -0.17,
+      "NASDelay": 1.74,
+      "LateAircraftDelay": -0.83,
+      "CarrierDelay": 0.47
+    },
+    "SAN|Dážď stredný/silný": {
+      "nadbytok": 10.3,
+      "WeatherDelay": -0.33,
+      "NASDelay": 9.41,
+      "LateAircraftDelay": 1.76,
+      "CarrierDelay": -0.52
+    },
+    "SAN|Hmla": {
+      "nadbytok": 3.44,
+      "WeatherDelay": 0.75,
+      "NASDelay": 3.05,
+      "LateAircraftDelay": -0.63,
+      "CarrierDelay": 0.27
+    }
+  },
+  "B9c": {
+    "SEA": {
+      "minút spolu": 1221527.0,
+      "WeatherDelay (priame)": 0.0383,
+      "+ nadbytok NAS pri počasí (odlet/cieľ)": 0.0333,
+      "+ nadbytok LateAircraft z lietadiel z počasia": 0.0056,
+      "širší odhad spolu": 0.0772,
+      "podiel odletov s počasím (odlet/cieľ)": 0.197,
+      "podiel odletov s lietadlom z počasia": 0.0171
+    },
+    "PDX": {
+      "minút spolu": 472806.0,
+      "WeatherDelay (priame)": 0.015,
+      "+ nadbytok NAS pri počasí (odlet/cieľ)": 0.0308,
+      "+ nadbytok LateAircraft z lietadiel z počasia": 0.0103,
+      "širší odhad spolu": 0.0561,
+      "podiel odletov s počasím (odlet/cieľ)": 0.1882,
+      "podiel odletov s lietadlom z počasia": 0.0268
+    },
+    "SFO": {
+      "minút spolu": 2359679.0,
+      "WeatherDelay (priame)": 0.0141,
+      "+ nadbytok NAS pri počasí (odlet/cieľ)": 0.016,
+      "+ nadbytok LateAircraft z lietadiel z počasia": 0.0051,
+      "širší odhad spolu": 0.0353,
+      "podiel odletov s počasím (odlet/cieľ)": 0.093,
+      "podiel odletov s lietadlom z počasia": 0.0219
+    },
+    "SJC": {
+      "minút spolu": 488221.0,
+      "WeatherDelay (priame)": 0.0082,
+      "+ nadbytok NAS pri počasí (odlet/cieľ)": 0.0158,
+      "+ nadbytok LateAircraft z lietadiel z počasia": 0.0096,
+      "širší odhad spolu": 0.0337,
+      "podiel odletov s počasím (odlet/cieľ)": 0.141,
+      "podiel odletov s lietadlom z počasia": 0.0301
+    },
+    "LAX": {
+      "minút spolu": 2151466.0,
+      "WeatherDelay (priame)": 0.0123,
+      "+ nadbytok NAS pri počasí (odlet/cieľ)": 0.0163,
+      "+ nadbytok LateAircraft z lietadiel z počasia": 0.0055,
+      "širší odhad spolu": 0.0341,
+      "podiel odletov s počasím (odlet/cieľ)": 0.1317,
+      "podiel odletov s lietadlom z počasia": 0.0146
+    },
+    "SAN": {
+      "minút spolu": 888513.0,
+      "WeatherDelay (priame)": 0.0156,
+      "+ nadbytok NAS pri počasí (odlet/cieľ)": 0.0236,
+      "+ nadbytok LateAircraft z lietadiel z počasia": 0.0108,
+      "širší odhad spolu": 0.0501,
+      "podiel odletov s počasím (odlet/cieľ)": 0.0757,
+      "podiel odletov s lietadlom z počasia": 0.0224
+    },
+    "spolu": {
+      "minút spolu": 7582212.0,
+      "WeatherDelay (priame)": 0.0174,
+      "+ nadbytok NAS pri počasí (odlet/cieľ)": 0.0198,
+      "+ nadbytok LateAircraft z lietadiel z počasia": 0.0067,
+      "širší odhad spolu": 0.0438,
+      "podiel odletov s počasím (odlet/cieľ)": 0.1336,
+      "podiel odletov s lietadlom z počasia": 0.0199
+    }
   }
 }
