@@ -30,7 +30,8 @@ def _block_boot_means(x: np.ndarray, blocks: np.ndarray, reps: int = REPS) -> np
     df = pd.DataFrame({"x": x, "b": blocks}).dropna()
     g = df.groupby("b")["x"].agg(["sum", "size"])
     s, n = g["sum"].to_numpy(), g["size"].to_numpy()
-    idx = RNG.integers(0, len(g), size=(reps, len(g)))
+    rng = np.random.default_rng(42)   # vlastný generátor -> výsledok nezávisí od poradia volaní
+    idx = rng.integers(0, len(g), size=(reps, len(g)))
     return s[idx].sum(1) / n[idx].sum(1)
 
 

@@ -80,6 +80,31 @@ metrics_table(p, by=("horizon", "weather_cat"))   # MAE/RMSE + n + 95 % blokový
 **Referenčné baseline (hlavný test, MAE min, h = 1/3/6):** lineárny VARX 6,76 / 7,52 / 8,31;
 sezónny + AR(1) 7,53 / 7,88 / 8,19; persistence 8,29 / 9,40 / 10,51.
 
+## Priestorová analýza (osoba B) – stav: hotové
+
+```bash
+py -3.11 -m src.graph.adjacency               # data/processed/adj_*.npy
+py -3.11 -m src.analysis.spatial.run_all      # tabuľky/obrázky kapitoly B (~1 min)
+```
+
+**Matice susednosti pre TGCN** (`data/processed/`, [6, 6] float32, poradie uzlov ako vyššie, diagonála 0 –
+GCN si A + I a normalizáciu pridá sám):
+
+| Súbor | Obsah |
+|---|---|
+| `adj_chain.npy` | reťazec SEA–PDX–SFO–SJC–LAX–SAN, váha 1 |
+| `adj_dist.npy` | Gaussovo jadro z haversinovej vzdialenosti, σ = 501 km, váhy < 0,1 -> 0 |
+| `adj_flights.npy` | počet letov medzi dvojicami 2018 (oba smery) / maximum |
+| `adj_flights_directed.npy`, `distance_km.npy`, `adj_meta.json` | smerové počty letov, vzdialenosti, popis |
+
+```python
+from src.graph.adjacency import load_adj, to_edge_index
+A = load_adj("flights")              # "chain" | "dist" | "flights" | "identity" (ablácia A = I)
+edge_index, edge_weight = to_edge_index(A)   # pre PyTorch Geometric Temporal
+```
+
+Hypotézy pre modely (H1–H8) sú v `report/02_priestorova_analyza_a_zavery.md`, časť 2.11.
+
 ## Štruktúra
 
 ```
@@ -92,6 +117,6 @@ src/analysis/spatial/, src/graph/                                          (B)
 src/models/tgcn/, src/models/convlstm/, src/eval/                           (C)
 src/grid/, src/models/cnn_lstm/                                            (D)
 notebooks/         01_temporal.ipynb (A)
-results/           preds_*.npz, tables/A, figures/A
-report/            01_data_a_casova_analyza.md (A)
+results/           preds_*.npz, tables/A|B, figures/A|B
+report/            01_data_a_casova_analyza.md (A), 02_priestorova_analyza_a_zavery.md (B)
 ```
