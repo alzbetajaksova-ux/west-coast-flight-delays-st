@@ -1,0 +1,61 @@
+premenná,dvojica,vzdialenosť km,korelácia
+počasie hodinovo 2018 (aktívna udalosť),SEA–PDX,206.8,0.3528
+počasie hodinovo 2018 (aktívna udalosť),SEA–SFO,1093,0.04519
+počasie hodinovo 2018 (aktívna udalosť),SEA–SJC,1122,0.04937
+počasie hodinovo 2018 (aktívna udalosť),SEA–LAX,1537,0.051
+počasie hodinovo 2018 (aktívna udalosť),SEA–SAN,1692,0.01668
+počasie hodinovo 2018 (aktívna udalosť),PDX–SFO,887.1,0.07431
+počasie hodinovo 2018 (aktívna udalosť),PDX–SJC,917.6,0.04074
+počasie hodinovo 2018 (aktívna udalosť),PDX–LAX,1345,0.01931
+počasie hodinovo 2018 (aktívna udalosť),PDX–SAN,1504,-0.007071
+počasie hodinovo 2018 (aktívna udalosť),SFO–SJC,48.5,0.4902
+počasie hodinovo 2018 (aktívna udalosť),SFO–LAX,544.3,0.07374
+počasie hodinovo 2018 (aktívna udalosť),SFO–SAN,718.7,0.03542
+počasie hodinovo 2018 (aktívna udalosť),SJC–LAX,496.8,0.1314
+počasie hodinovo 2018 (aktívna udalosť),SJC–SAN,671.1,0.06687
+počasie hodinovo 2018 (aktívna udalosť),LAX–SAN,174.4,0.2238
+dážď denne 2016–2022,SEA–PDX,206.8,0.6551
+dážď denne 2016–2022,SEA–SFO,1093,0.1929
+dážď denne 2016–2022,SEA–SJC,1122,0.1652
+dážď denne 2016–2022,SEA–LAX,1537,0.02072
+dážď denne 2016–2022,SEA–SAN,1692,0.02171
+dážď denne 2016–2022,PDX–SFO,887.1,0.2624
+dážď denne 2016–2022,PDX–SJC,917.6,0.2461
+dážď denne 2016–2022,PDX–LAX,1345,0.05907
+dážď denne 2016–2022,PDX–SAN,1504,0.02392
+dážď denne 2016–2022,SFO–SJC,48.5,0.7761
+dážď denne 2016–2022,SFO–LAX,544.3,0.3755
+dážď denne 2016–2022,SFO–SAN,718.7,0.2713
+dážď denne 2016–2022,SJC–LAX,496.8,0.3811
+dážď denne 2016–2022,SJC–SAN,671.1,0.3073
+dážď denne 2016–2022,LAX–SAN,174.4,0.5515
+anomália meškania hodinovo 2018,SEA–PDX,206.8,0.2365
+anomália meškania hodinovo 2018,SEA–SFO,1093,0.2501
+anomália meškania hodinovo 2018,SEA–SJC,1122,0.1816
+anomália meškania hodinovo 2018,SEA–LAX,1537,0.177
+anomália meškania hodinovo 2018,SEA–SAN,1692,0.192
+anomália meškania hodinovo 2018,PDX–SFO,887.1,0.2264
+anomália meškania hodinovo 2018,PDX–SJC,917.6,0.1578
+anomália meškania hodinovo 2018,PDX–LAX,1345,0.1835
+anomália meškania hodinovo 2018,PDX–SAN,1504,0.1907
+anomália meškania hodinovo 2018,SFO–SJC,48.5,0.1832
+anomália meškania hodinovo 2018,SFO–LAX,544.3,0.3454
+anomália meškania hodinovo 2018,SFO–SAN,718.7,0.2802
+anomália meškania hodinovo 2018,SJC–LAX,496.8,0.2693
+anomália meškania hodinovo 2018,SJC–SAN,671.1,0.23
+anomália meškania hodinovo 2018,LAX–SAN,174.4,0.3101
+anomália meškania denne 2018,SEA–PDX,206.8,0.6486
+anomália meškania denne 2018,SEA–SFO,1093,0.3725
+anomália meškania denne 2018,SEA–SJC,1122,0.4326
+anomália meškania denne 2018,SEA–LAX,1537,0.3232
+anomália meškania denne 2018,SEA–SAN,1692,0.3844
+anomália meškania denne 2018,PDX–SFO,887.1,0.5899
+anomália meškania denne 2018,PDX–SJC,917.6,0.5857
+anomália meškania denne 2018,PDX–LAX,1345,0.5752
+anomália meškania denne 2018,PDX–SAN,1504,0.5983
+anomália meškania denne 2018,SFO–SJC,48.5,0.4429
+anomália meškania denne 2018,SFO–LAX,544.3,0.5936
+anomália meškania denne 2018,SFO–SAN,718.7,0.5569
+anomália meškania denne 2018,SJC–LAX,496.8,0.7061
+anomália meškania denne 2018,SJC–SAN,671.1,0.6897
+anomália meškania denne 2018,LAX–SAN,174.4,0.7271

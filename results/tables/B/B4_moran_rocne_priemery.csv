@@ -1,0 +1,13 @@
+premenná (ročný priemer),matica,I,p (720 perm.)
+meškanie y,adj_chain,-0.152,0.475
+meškanie y,adj_dist,0.4254,0.06667
+meškanie y,adj_flights,-0.2126,0.5931
+anomália meškania,adj_chain,-0.5502,0.7944
+anomália meškania,adj_dist,-0.143,0.3
+anomália meškania,adj_flights,-0.1013,0.1528
+počasie aktívne (0/1),adj_chain,0.3867,0.1167
+počasie aktívne (0/1),adj_dist,0.7399,0.06667
+počasie aktívne (0/1),adj_flights,-0.1597,0.375
+závažnosť počasia,adj_chain,-0.06422,0.3667
+závažnosť počasia,adj_dist,0.1582,0.2472
+závažnosť počasia,adj_flights,-0.1436,0.3347

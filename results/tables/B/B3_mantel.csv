@@ -1,0 +1,17 @@
+premenná,matica,Mantel r,p (720 perm.)
+počasie hodinovo 2018 (aktívna udalosť),adj_chain,0.7516,0.002778
+počasie hodinovo 2018 (aktívna udalosť),adj_dist,0.9272,0.002778
+počasie hodinovo 2018 (aktívna udalosť),adj_flights,-0.4044,0.9389
+počasie hodinovo 2018 (aktívna udalosť),−vzdialenosť,0.7834,0.004167
+dážď denne 2016–2022,adj_chain,0.7521,0.002778
+dážď denne 2016–2022,adj_dist,0.9278,0.002778
+dážď denne 2016–2022,adj_flights,-0.2161,0.8208
+dážď denne 2016–2022,−vzdialenosť,0.9633,0.001389
+anomália meškania hodinovo 2018,adj_chain,0.2346,0.1639
+anomália meškania hodinovo 2018,adj_dist,0.3442,0.07222
+anomália meškania hodinovo 2018,adj_flights,0.6123,0.04167
+anomália meškania hodinovo 2018,−vzdialenosť,0.5198,0.03611
+anomália meškania denne 2018,adj_chain,0.427,0.02778
+anomália meškania denne 2018,adj_dist,0.3632,0.05833
+anomália meškania denne 2018,adj_flights,-0.1194,0.6833
+anomália meškania denne 2018,−vzdialenosť,0.5537,0.025

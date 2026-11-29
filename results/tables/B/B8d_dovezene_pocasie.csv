@@ -1,0 +1,85 @@
+letisko,posun h,príznak,r (j Jasno),n
+SEA,0,dovezené počasie (podiel príletov),0.02099,5934
+SEA,0,počasie susedov (adj_flights),0.01967,5934
+SEA,1,dovezené počasie (podiel príletov),0.02021,5934
+SEA,1,počasie susedov (adj_flights),0.02762,5934
+SEA,2,dovezené počasie (podiel príletov),0.02387,5934
+SEA,2,počasie susedov (adj_flights),0.0348,5934
+SEA,3,dovezené počasie (podiel príletov),0.02399,5934
+SEA,3,počasie susedov (adj_flights),0.04262,5934
+SEA,4,dovezené počasie (podiel príletov),0.02633,5934
+SEA,4,počasie susedov (adj_flights),0.04504,5934
+SEA,5,dovezené počasie (podiel príletov),0.03573,5934
+SEA,5,počasie susedov (adj_flights),0.04332,5934
+SEA,6,dovezené počasie (podiel príletov),0.03815,5934
+SEA,6,počasie susedov (adj_flights),0.04273,5934
+PDX,0,dovezené počasie (podiel príletov),0.02313,5720
+PDX,0,počasie susedov (adj_flights),0.04853,5720
+PDX,1,dovezené počasie (podiel príletov),0.02793,5720
+PDX,1,počasie susedov (adj_flights),0.05038,5720
+PDX,2,dovezené počasie (podiel príletov),0.03721,5720
+PDX,2,počasie susedov (adj_flights),0.05946,5720
+PDX,3,dovezené počasie (podiel príletov),0.03257,5720
+PDX,3,počasie susedov (adj_flights),0.05213,5720
+PDX,4,dovezené počasie (podiel príletov),0.04133,5720
+PDX,4,počasie susedov (adj_flights),0.05949,5720
+PDX,5,dovezené počasie (podiel príletov),0.03427,5720
+PDX,5,počasie susedov (adj_flights),0.05041,5720
+PDX,6,dovezené počasie (podiel príletov),0.03719,5720
+PDX,6,počasie susedov (adj_flights),0.04981,5720
+SFO,0,dovezené počasie (podiel príletov),0.01418,6758
+SFO,0,počasie susedov (adj_flights),0.02476,6758
+SFO,1,dovezené počasie (podiel príletov),0.01023,6758
+SFO,1,počasie susedov (adj_flights),0.01952,6758
+SFO,2,dovezené počasie (podiel príletov),0.0008785,6758
+SFO,2,počasie susedov (adj_flights),0.009868,6758
+SFO,3,dovezené počasie (podiel príletov),0.007216,6758
+SFO,3,počasie susedov (adj_flights),0.0002686,6758
+SFO,4,dovezené počasie (podiel príletov),0.003576,6758
+SFO,4,počasie susedov (adj_flights),0.001404,6758
+SFO,5,dovezené počasie (podiel príletov),-0.001267,6758
+SFO,5,počasie susedov (adj_flights),0.00348,6758
+SFO,6,dovezené počasie (podiel príletov),-0.006038,6758
+SFO,6,počasie susedov (adj_flights),-0.002027,6758
+SJC,0,dovezené počasie (podiel príletov),-0.00526,5378
+SJC,0,počasie susedov (adj_flights),0.009113,5378
+SJC,1,dovezené počasie (podiel príletov),-0.006268,5378
+SJC,1,počasie susedov (adj_flights),0.01213,5378
+SJC,2,dovezené počasie (podiel príletov),-0.007227,5378
+SJC,2,počasie susedov (adj_flights),0.009557,5378
+SJC,3,dovezené počasie (podiel príletov),-0.008927,5378
+SJC,3,počasie susedov (adj_flights),-0.002835,5378
+SJC,4,dovezené počasie (podiel príletov),0.002125,5378
+SJC,4,počasie susedov (adj_flights),-0.008137,5378
+SJC,5,dovezené počasie (podiel príletov),0.005258,5378
+SJC,5,počasie susedov (adj_flights),-0.01252,5378
+SJC,6,dovezené počasie (podiel príletov),0.01065,5378
+SJC,6,počasie susedov (adj_flights),-0.0001077,5378
+LAX,0,dovezené počasie (podiel príletov),0.004576,6522
+LAX,0,počasie susedov (adj_flights),0.009246,6522
+LAX,1,dovezené počasie (podiel príletov),0.02933,6522
+LAX,1,počasie susedov (adj_flights),0.01006,6522
+LAX,2,dovezené počasie (podiel príletov),0.00997,6522
+LAX,2,počasie susedov (adj_flights),0.01376,6522
+LAX,3,dovezené počasie (podiel príletov),0.02063,6522
+LAX,3,počasie susedov (adj_flights),0.01678,6522
+LAX,4,dovezené počasie (podiel príletov),0.008722,6522
+LAX,4,počasie susedov (adj_flights),0.01298,6522
+LAX,5,dovezené počasie (podiel príletov),0.01448,6522
+LAX,5,počasie susedov (adj_flights),0.009276,6522
+LAX,6,dovezené počasie (podiel príletov),0.0115,6522
+LAX,6,počasie susedov (adj_flights),0.01102,6522
+SAN,0,dovezené počasie (podiel príletov),0.05167,5893
+SAN,0,počasie susedov (adj_flights),0.06292,5893
+SAN,1,dovezené počasie (podiel príletov),0.04421,5893
+SAN,1,počasie susedov (adj_flights),0.06582,5893
+SAN,2,dovezené počasie (podiel príletov),0.06109,5893
+SAN,2,počasie susedov (adj_flights),0.06601,5893
+SAN,3,dovezené počasie (podiel príletov),0.07025,5893
+SAN,3,počasie susedov (adj_flights),0.07111,5893
+SAN,4,dovezené počasie (podiel príletov),0.06767,5893
+SAN,4,počasie susedov (adj_flights),0.06484,5893
+SAN,5,dovezené počasie (podiel príletov),0.06283,5893
+SAN,5,počasie susedov (adj_flights),0.05922,5893
+SAN,6,dovezené počasie (podiel príletov),0.04181,5893
+SAN,6,počasie susedov (adj_flights),0.06135,5893
