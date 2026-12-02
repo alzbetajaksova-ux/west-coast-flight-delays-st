@@ -1,0 +1,34 @@
+# Python 3.11 (Windows, CPU). Overené 30. 11. 2026 – celý projekt (A, B, C: TGCN + ConvLSTM).
+# Inštalácia: pozri README, časť „Prostredie“.
+#
+# torch je zámerne 2.8.0: torch-sparse / torch-scatter (vyžaduje ich PyTorch Geometric Temporal)
+# majú hotové balíky pre Windows iba po torch 2.8. Novší torch -> import TGCN zlyhá.
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+--find-links https://data.pyg.org/whl/torch-2.8.0+cpu.html
+
+# dáta a analýza (A, B)
+numpy==2.4.6
+pandas==3.1.1
+pyarrow==26.0.1
+scipy==1.17.1
+scikit-learn==1.9.1
+statsmodels==0.15.0
+matplotlib==3.11.2
+seaborn==0.13.2
+PyYAML==6.0.4
+networkx==3.6.1
+tqdm==4.70.1
+
+# TGCN (C) – PyTorch Geometric Temporal
+torch==2.8.0+cpu
+torch-geometric==2.8.1
+torch-scatter==2.1.2+pt28cpu
+torch-sparse==0.6.18+pt28cpu
+torch-geometric-temporal==0.56.2
+decorator==4.4.2
+cython
+
+# ConvLSTM (C), CNN-LSTM (D) – Keras
+tensorflow==2.21.0
+keras==3.15.1
