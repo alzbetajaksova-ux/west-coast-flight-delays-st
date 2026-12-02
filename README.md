@@ -7,9 +7,23 @@ v roku 2018, horizonty 1 / 3 / 6 h, porovnanie modelov po typoch počasia.
 
 Python 3.11 (`py -3.11`). Všetky príkazy sa spúšťajú z koreňa repozitára ako moduly (`-m`).
 
+Presné verzie všetkých knižníc (A, B aj modely C/D) sú v `requirements.txt`:
+
 ```bash
-py -3.11 -m pip install pandas numpy pyarrow scipy scikit-learn statsmodels matplotlib seaborn pyyaml
+py -3.11 -m venv C:\Users\<meno>\.venvs\apcd
+C:\Users\<meno>\.venvs\apcd\Scripts\python -m pip install --upgrade pip
+C:\Users\<meno>\.venvs\apcd\Scripts\python -m pip install -r requirements.txt
 ```
+
+Potom sa namiesto `py -3.11` spúšťa `C:\Users\<meno>\.venvs\apcd\Scripts\python -m ...` (z koreňa repozitára).
+
+* **Prostredie mimo priečinka projektu (krátka cesta).** Pri dlhej ceste k repozitáru (napr. OneDrive)
+  inštalácia `torch` na Windows zlyhá na limite 260 znakov.
+* **`torch` je zámerne 2.8.0 (CPU).** PyTorch Geometric Temporal vyžaduje `torch-sparse` a `torch-scatter`,
+  ktoré majú hotové balíky pre Windows iba po torch 2.8 (`requirements.txt` ich berie z data.pyg.org).
+  Pri novšom torch import `TGCN` zlyhá. Verzia pre GPU nie je potrebná – dáta sú malé (8 760 h × 6 uzlov).
+* Iba pre A/B stačí aj pôvodné:
+  `py -3.11 -m pip install pandas numpy pyarrow scipy scikit-learn statsmodels matplotlib seaborn pyyaml`.
 
 ## Dáta (osoba A) – stav: hotové na reálnych dátach
 
@@ -105,6 +119,34 @@ edge_index, edge_weight = to_edge_index(A)   # pre PyTorch Geometric Temporal
 
 Hypotézy pre modely (H1–H8) sú v `report/02_priestorova_analyza_a_zavery.md`, časť 2.11.
 
+## Modely TGCN a ConvLSTM + hodnotenie (osoba C) – stav: TGCN hotový, ConvLSTM čaká na `X_grid`
+
+Kapitola: `report/03_tgcn_a_convlstm.md` (formulácia problému, hodnotenie, TGCN, overenie H1–H8).
+
+```bash
+python -m src.models.tgcn.train --adj all --split main --seeds 42 43 44          # TGCN (PyG Temporal)
+python -m src.models.tgcn.train --adj all --split main --seeds 42 43 44 --skip   # TGCNSkip (naša úprava)
+python -m src.eval.run_c                     # tabuľky results/tables/C/ (hlavné rozdelenie)
+python -m src.eval.run_c --split folds       # Q1–Q4 spolu
+python -m src.eval.figures_c                 # obrázky results/figures/C/ (C1–C6)
+```
+
+**Názvy predikcií:** `results/preds_<model>_<variant>_<split>_s<seed>.npz` (napr. `preds_tgcnskip_flights_Q1_s43.npz`).
+`run_c` nájde každý model v tomto tvare sám – D stačí ukladať `preds_cnnlstm_<variant>_<split>_s<seed>.npz`.
+
+**Porovnanie dvoch modelov** (`src/eval/compare.py`, pre C aj D):
+
+```python
+from src.eval import load, average_seeds, compare_table, pairwise_table
+m = {"tgcn": average_seeds([load(f"results/preds_tgcnskip_flights_main_s{s}.npz") for s in (42, 43, 44)]),
+     "varx": "results/preds_linear_varx_main.npz"}
+compare_table(m, by=("horizon", "weather_cat"))          # MAE/RMSE + n + 95 % CI
+pairwise_table(m, by=("horizon",))                       # ΔMAE (A − B) + CI, p_boot, Diebold–Mariano
+```
+
+**Hlavný výsledok (hlavný test, MAE min, h = 1/3/6, 3 seedy):** TGCNSkip `flights` 5,92 / 6,82 / 7,47;
+štandardný TGCN `flights` 6,65 / 7,14 / 7,62; VARX 6,76 / 7,52 / 8,31.
+
 ## Štruktúra
 
 ```
@@ -114,9 +156,14 @@ src/data/          čistenie, agregácia, kontrakt, WindowDataset              (
 src/analysis/temporal/  obsah, časové vlastnosti, vplyv počasia, kontroly  (A)
 src/baselines/     persistence, sezónny, sezónny+AR(1), VARX, hodnotenie    (A)
 src/analysis/spatial/, src/graph/                                          (B)
-src/models/tgcn/, src/models/convlstm/, src/eval/                           (C)
+src/eval/          spoločné hodnotenie modelov (compare), tabuľky (run_c), obrázky (figures_c) (C)
+src/models/tgcn/   TGCN + TGCNSkip (PyTorch Geometric Temporal), tréning               (C)
+src/models/convlstm/  ConvLSTM (Keras) – zatiaľ prázdne, čaká na X_grid            (C)
 src/grid/, src/models/cnn_lstm/                                            (D)
 notebooks/         01_temporal.ipynb (A), 02_spatial.ipynb (B)
-results/           preds_*.npz, tables/A|B, figures/A|B
-report/            01_data_a_casova_analyza.md (A), 02_priestorova_analyza_a_zavery.md (B)
+results/           preds_*.npz (baseline: preds_<model>_<split>; modely: preds_<model>_<variant>_<split>_s<seed>)
+                   tables/A|B|C, figures/A|B|C, logs/C (priebeh každého tréningu)
+report/            01_data_a_casova_analyza.md (A), 02_priestorova_analyza_a_zavery.md (B),
+                   03_tgcn_a_convlstm.md (C; na začiatku mapa sekcia -> tabuľky/obrázky)
+requirements.txt   presné verzie knižníc pre celý projekt (Python 3.11, Windows, CPU)
 ```
