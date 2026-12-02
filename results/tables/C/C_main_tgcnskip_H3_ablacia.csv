@@ -1,0 +1,37 @@
+horizon,weather_cat,A,B,n,MAE_A,MAE_B,dMAE,dMAE_lo,dMAE_hi,p_boot,DM,p_dm,T_dm
+1,Jasno,tgcnskip_flights,tgcnskip_identity,5331,5.5518,5.6926,-0.1408,-0.1971,-0.0877,0.0,-4.4629,0.0,1193
+1,Jasno,tgcnskip_dist,tgcnskip_identity,5331,5.6299,5.6926,-0.0627,-0.0985,-0.0269,0.002,-3.3293,0.0009,1193
+1,Jasno,tgcnskip_chain,tgcnskip_identity,5331,5.6366,5.6926,-0.056,-0.0929,-0.0215,0.004,-2.8344,0.0047,1193
+1,Dážď slabý,tgcnskip_flights,tgcnskip_identity,605,6.9377,6.8871,0.0506,-0.1078,0.2011,0.482,1.3788,0.1687,438
+1,Dážď slabý,tgcnskip_dist,tgcnskip_identity,605,6.8858,6.8871,-0.0013,-0.1027,0.0997,0.956,0.4054,0.6854,438
+1,Dážď slabý,tgcnskip_chain,tgcnskip_identity,605,6.8798,6.8871,-0.0073,-0.1354,0.1276,0.894,0.1619,0.8715,438
+1,Dážď stredný/silný,tgcnskip_flights,tgcnskip_identity,113,9.0782,9.2965,-0.2182,-0.6219,0.2159,0.354,-0.9113,0.3643,102
+1,Dážď stredný/silný,tgcnskip_dist,tgcnskip_identity,113,9.0323,9.2965,-0.2641,-0.5439,0.019,0.066,-2.0649,0.0415,102
+1,Dážď stredný/silný,tgcnskip_chain,tgcnskip_identity,113,9.1094,9.2965,-0.1871,-0.4887,0.1281,0.222,-1.8137,0.0727,102
+1,Hmla,tgcnskip_flights,tgcnskip_identity,546,7.3529,7.5597,-0.2068,-0.3993,-0.0248,0.02,-2.1643,0.0311,360
+1,Hmla,tgcnskip_dist,tgcnskip_identity,546,7.4749,7.5597,-0.0848,-0.2003,0.0272,0.178,-0.8952,0.3713,360
+1,Hmla,tgcnskip_chain,tgcnskip_identity,546,7.4741,7.5597,-0.0856,-0.2113,0.0445,0.218,-0.7659,0.4442,360
+3,Jasno,tgcnskip_flights,tgcnskip_identity,5327,6.3195,6.448,-0.1285,-0.1898,-0.0674,0.0,-3.7778,0.0002,1193
+3,Jasno,tgcnskip_dist,tgcnskip_identity,5327,6.3583,6.448,-0.0897,-0.1482,-0.0341,0.0,-3.2255,0.0013,1193
+3,Jasno,tgcnskip_chain,tgcnskip_identity,5327,6.3687,6.448,-0.0793,-0.1445,-0.0182,0.01,-2.5025,0.0125,1193
+3,Dážď slabý,tgcnskip_flights,tgcnskip_identity,606,8.2149,8.131,0.0839,-0.0803,0.2639,0.336,1.1368,0.2563,439
+3,Dážď slabý,tgcnskip_dist,tgcnskip_identity,606,8.1688,8.131,0.0378,-0.0767,0.1612,0.56,0.4934,0.6219,439
+3,Dážď slabý,tgcnskip_chain,tgcnskip_identity,606,8.1613,8.131,0.0303,-0.1174,0.1876,0.73,0.2956,0.7676,439
+3,Dážď stredný/silný,tgcnskip_flights,tgcnskip_identity,113,12.2181,12.2785,-0.0604,-0.6171,0.5985,0.934,-0.258,0.7969,102
+3,Dážď stredný/silný,tgcnskip_dist,tgcnskip_identity,113,11.8694,12.2785,-0.4091,-0.8641,0.1162,0.116,-1.6351,0.1051,102
+3,Dážď stredný/silný,tgcnskip_chain,tgcnskip_identity,113,12.0607,12.2785,-0.2178,-0.6542,0.2723,0.314,-1.3204,0.1897,102
+3,Hmla,tgcnskip_flights,tgcnskip_identity,549,8.5978,8.7205,-0.1227,-0.3153,0.0405,0.172,-1.2525,0.2112,362
+3,Hmla,tgcnskip_dist,tgcnskip_identity,549,8.7034,8.7205,-0.0171,-0.0919,0.0575,0.658,-0.1395,0.8891,362
+3,Hmla,tgcnskip_chain,tgcnskip_identity,549,8.7009,8.7205,-0.0196,-0.1088,0.0659,0.618,-0.0159,0.9873,362
+6,Jasno,tgcnskip_flights,tgcnskip_identity,5326,6.8824,6.9569,-0.0746,-0.15,-0.0001,0.05,-1.5481,0.1219,1193
+6,Jasno,tgcnskip_dist,tgcnskip_identity,5326,6.8857,6.9569,-0.0712,-0.1391,-0.0029,0.036,-1.886,0.0595,1193
+6,Jasno,tgcnskip_chain,tgcnskip_identity,5326,6.8833,6.9569,-0.0736,-0.1588,0.0031,0.072,-1.4437,0.1491,1193
+6,Dážď slabý,tgcnskip_flights,tgcnskip_identity,607,9.0515,8.8925,0.159,-0.0453,0.3781,0.12,1.7489,0.081,440
+6,Dážď slabý,tgcnskip_dist,tgcnskip_identity,607,8.9529,8.8925,0.0604,-0.0959,0.2144,0.432,0.8205,0.4124,440
+6,Dážď slabý,tgcnskip_chain,tgcnskip_identity,607,8.9465,8.8925,0.054,-0.1149,0.2485,0.542,0.4118,0.6807,440
+6,Dážď stredný/silný,tgcnskip_flights,tgcnskip_identity,113,14.4846,14.4652,0.0194,-0.3185,0.4062,0.894,-0.0164,0.9869,102
+6,Dážď stredný/silný,tgcnskip_dist,tgcnskip_identity,113,14.0516,14.4652,-0.4136,-0.9805,0.0989,0.106,-1.3569,0.1778,102
+6,Dážď stredný/silný,tgcnskip_chain,tgcnskip_identity,113,14.2082,14.4652,-0.257,-0.8265,0.2221,0.316,-1.0353,0.303,102
+6,Hmla,tgcnskip_flights,tgcnskip_identity,549,9.2803,9.2183,0.062,-0.0883,0.1993,0.422,0.7037,0.4821,362
+6,Hmla,tgcnskip_dist,tgcnskip_identity,549,9.4244,9.2183,0.2061,0.0549,0.3492,0.006,2.6196,0.0092,362
+6,Hmla,tgcnskip_chain,tgcnskip_identity,549,9.3452,9.2183,0.1269,-0.0008,0.2512,0.052,1.9546,0.0514,362
