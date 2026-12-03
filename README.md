@@ -105,6 +105,36 @@ edge_index, edge_weight = to_edge_index(A)   # pre PyTorch Geometric Temporal
 
 Hypotézy pre modely (H1–H8) sú v `report/02_priestorova_analyza_a_zavery.md`, časť 2.11.
 
+## Mriežka a CNN-LSTM (osoba D) – stav: mriežka hotová, CNN-LSTM vyladený, predikcie pre `main` a foldy Q1–Q4
+
+```bash
+py -3.11 -m src.grid.build_grid               # data/processed/X_grid*.npy, scaler_grid*.json (~5 s)
+# CNN-LSTM: navyše keras + torch; results/preds_cnnlstm_*.npz, results/tables/D/cnnlstm_runs.csv
+py -3.11 -m src.models.cnn_lstm.tune          # 12 konfigurácií × E1, E2 podľa validácie -> cnnlstm_tuning.csv
+py -3.11 -m src.models.cnn_lstm.train --variant E1 E2 --split main Q1 Q2 Q3 Q4 --seeds 42 43 44
+py -3.11 -m src.models.cnn_lstm.compare       # všetky preds_*.npz -> results/tables/D/D_porovnanie*.csv, D_rozdiely.csv
+```
+
+Ladenie (1 seed, validačná MAE, test sa nečíta) vybralo pre E1 aj E2 predvolenú konfiguráciu:
+depth 2, filters 32, latent = units 64, dropout 0,2, lr 0,001 (validačná MAE 6,14 a 6,31 min). Rozdiely oproti
+ďalším konfiguráciám v poradí (0,01–0,02 min) sú menšie než rozdiely medzi seedmi (0,2–0,3 min).
+
+Foldy Q1–Q4 spolu (8 644 okien, 3 seedy, MAE min, h = 1/3/6): E1 6,37 / 6,75 / 7,18; E2 6,58 / 6,87 / 7,25;
+VARX 6,59 / 7,13 / 7,63.
+
+| Variant | Súbor | Tvar | Obsah |
+|---|---|---|---|
+| E1 | `X_grid.npy` | [8760, 23, 17, 9] float16 | 22 príznakov z `X_nodes` v bunkách letísk + `is_airport`; čas na celej mape |
+| E2 | `X_grid_E2.npy` | [8760, 32, 17, 9] float16 | kanály E1 + 8 kanálov počasia z 227 staníc (86 buniek) + `has_station` |
+
+Súbory sú nenormalizované; škáluje sa bez centrovania (σ = RMS z tréningu), aby prázdne bunky ostali 0.
+
+```python
+from src.grid.grid_dataset import GridDataset
+ds = GridDataset("E2", split="main", part="train")   # x [24, 32, 17, 9]; y, mask, t0 ako WindowDataset
+# Keras (channels_last): np.moveaxis(x, -3, -1)
+```
+
 ## Štruktúra
 
 ```
