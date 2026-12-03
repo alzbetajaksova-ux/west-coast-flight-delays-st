@@ -1,0 +1,16 @@
+horizon,weather_cat,A,B,n,MAE_A,MAE_B,dMAE,dMAE_lo,dMAE_hi,p_boot,DM,p_dm,T_dm
+1,Jasno,tgcnskip_flights,tgcnskip_identity,35752,5.5707,5.6296,-0.0589,-0.0762,-0.0419,0.0,-6.0562,0.0,7225
+1,Dážď slabý,tgcnskip_flights,tgcnskip_identity,2634,6.1746,6.2329,-0.0583,-0.1232,0.0103,0.096,-1.0678,0.2857,1889
+1,Dážď stredný/silný,tgcnskip_flights,tgcnskip_identity,301,8.4614,8.6881,-0.2267,-0.429,-0.0217,0.036,-2.2058,0.0282,269
+1,Hmla,tgcnskip_flights,tgcnskip_identity,1657,6.4429,6.5813,-0.1384,-0.2339,-0.0447,0.002,-3.4446,0.0006,1234
+1,Sneh,tgcnskip_flights,tgcnskip_identity,61,9.1971,9.2774,-0.0803,-0.762,0.3409,0.816,-0.2105,0.8342,48
+3,Jasno,tgcnskip_flights,tgcnskip_identity,35750,6.3476,6.4619,-0.1143,-0.1357,-0.0935,0.0,-9.5508,0.0,7225
+3,Dážď slabý,tgcnskip_flights,tgcnskip_identity,2634,7.1723,7.2074,-0.0351,-0.1041,0.0326,0.346,-1.0636,0.2876,1889
+3,Dážď stredný/silný,tgcnskip_flights,tgcnskip_identity,300,10.8056,10.9324,-0.1268,-0.4767,0.2316,0.484,-0.9207,0.3581,268
+3,Hmla,tgcnskip_flights,tgcnskip_identity,1660,7.7238,7.815,-0.0912,-0.184,0.0012,0.052,-2.4622,0.0139,1236
+3,Sneh,tgcnskip_flights,tgcnskip_identity,61,10.5583,10.6958,-0.1375,-0.368,0.3131,0.426,-0.1828,0.8558,48
+6,Jasno,tgcnskip_flights,tgcnskip_identity,35751,6.7361,6.836,-0.0999,-0.1288,-0.0733,0.0,-6.5179,0.0,7225
+6,Dážď slabý,tgcnskip_flights,tgcnskip_identity,2633,7.7428,7.7277,0.0151,-0.071,0.1033,0.748,0.3941,0.6936,1887
+6,Dážď stredný/silný,tgcnskip_flights,tgcnskip_identity,299,12.4245,12.5962,-0.1717,-0.428,0.0919,0.224,-1.2037,0.2298,267
+6,Hmla,tgcnskip_flights,tgcnskip_identity,1660,8.4125,8.4229,-0.0104,-0.1043,0.0761,0.888,-0.5182,0.6044,1236
+6,Sneh,tgcnskip_flights,tgcnskip_identity,61,10.9791,11.1521,-0.173,-0.7345,0.4145,0.584,-0.435,0.6656,48

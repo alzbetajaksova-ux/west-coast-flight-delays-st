@@ -1,0 +1,7 @@
+horizon,A,B,n,MAE_A,MAE_B,dMAE,dMAE_lo,dMAE_hi,p_boot,DM,p_dm,T_dm
+1,tgcnskip_flights,tgcnskip_dist,6595,5.8885,5.9562,-0.0677,-0.113,-0.0238,0.0,-2.3909,0.017,1194
+1,tgcnskip_flights,tgcnskip_chain,6595,5.8885,5.9623,-0.0738,-0.1234,-0.0224,0.004,-2.307,0.0212,1194
+3,tgcnskip_flights,tgcnskip_dist,6595,6.7844,6.8143,-0.0299,-0.0698,0.0149,0.192,-1.1743,0.2405,1194
+3,tgcnskip_flights,tgcnskip_chain,6595,6.7844,6.8251,-0.0407,-0.0883,0.0083,0.118,-1.5233,0.128,1194
+6,tgcnskip_flights,tgcnskip_dist,6595,7.4119,7.4101,0.0018,-0.0355,0.0423,0.918,0.3728,0.7093,1194
+6,tgcnskip_flights,tgcnskip_chain,6595,7.4119,7.4036,0.0083,-0.0352,0.054,0.738,0.4813,0.6304,1194

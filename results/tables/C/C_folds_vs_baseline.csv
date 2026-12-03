@@ -1,0 +1,7 @@
+horizon,A,B,n,MAE_A,MAE_B,dMAE,dMAE_lo,dMAE_hi,p_boot,DM,p_dm,T_dm
+1,tgcnskip_flights,linear_varx,40405,5.6728,6.585,-0.9122,-0.9675,-0.8566,0.0,-30.7894,0.0,7232
+1,tgcnskip_identity,linear_varx,40405,5.7363,6.585,-0.8488,-0.9037,-0.7914,0.0,-28.9122,0.0,7232
+3,tgcnskip_flights,linear_varx,40405,6.4974,7.1325,-0.6351,-0.7027,-0.5731,0.0,-17.902,0.0,7232
+3,tgcnskip_identity,linear_varx,40405,6.6057,7.1325,-0.5268,-0.5894,-0.4655,0.0,-15.7405,0.0,7232
+6,tgcnskip_flights,linear_varx,40404,6.9191,7.6336,-0.7145,-0.8108,-0.6304,0.0,-15.6677,0.0,7232
+6,tgcnskip_identity,linear_varx,40404,7.0085,7.6336,-0.6251,-0.7138,-0.5472,0.0,-14.8014,0.0,7232
