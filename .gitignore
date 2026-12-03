@@ -8,3 +8,7 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .DS_Store
+
+# Mriežka pre ConvLSTM a CNN-LSTM (62 + 86 MB) sa postaví za pár sekúnd:
+#   py -3.11 -m src.grid.build_grid
+data/processed/X_grid*.npy

@@ -1,0 +1,13 @@
+model,horizon,mean,std,count
+cnnlstm_E1,1,6.373,0.035,3
+cnnlstm_E1,3,6.749,0.025,3
+cnnlstm_E1,6,7.175,0.027,3
+cnnlstm_E2,1,6.58,0.035,3
+cnnlstm_E2,3,6.873,0.033,3
+cnnlstm_E2,6,7.253,0.071,3
+tgcnskip_flights,1,5.705,0.011,3
+tgcnskip_flights,3,6.535,0.016,3
+tgcnskip_flights,6,6.963,0.017,3
+tgcnskip_identity,1,5.77,0.018,3
+tgcnskip_identity,3,6.647,0.052,3
+tgcnskip_identity,6,7.057,0.048,3
