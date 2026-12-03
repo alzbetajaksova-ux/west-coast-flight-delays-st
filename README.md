@@ -119,7 +119,7 @@ edge_index, edge_weight = to_edge_index(A)   # pre PyTorch Geometric Temporal
 
 Hypotézy pre modely (H1–H8) sú v `report/02_priestorova_analyza_a_zavery.md`, časť 2.11.
 
-## Modely TGCN a ConvLSTM + hodnotenie (osoba C) – stav: TGCN hotový, ConvLSTM čaká na `X_grid`
+## Modely TGCN a ConvLSTM + hodnotenie (osoba C) – stav: TGCN hotový, ConvLSTM nezačatý (`X_grid` je hotový, stavia ho `src.grid.build_grid`)
 
 Kapitola: `report/03_tgcn_a_convlstm.md` (formulácia problému, hodnotenie, TGCN, overenie H1–H8).
 
@@ -193,7 +193,7 @@ src/baselines/     persistence, sezónny, sezónny+AR(1), VARX, hodnotenie    (A
 src/analysis/spatial/, src/graph/                                          (B)
 src/eval/          spoločné hodnotenie modelov (compare), tabuľky (run_c), obrázky (figures_c) (C)
 src/models/tgcn/   TGCN + TGCNSkip (PyTorch Geometric Temporal), tréning               (C)
-src/models/convlstm/  ConvLSTM (Keras) – zatiaľ prázdne, čaká na X_grid            (C)
+src/models/convlstm/  ConvLSTM (Keras) – zatiaľ prázdne (mriežka od D je hotová) (C)
 src/grid/, src/models/cnn_lstm/                                            (D)
 notebooks/         01_temporal.ipynb (A), 02_spatial.ipynb (B)
 results/           preds_*.npz (baseline: preds_<model>_<split>; modely: preds_<model>_<variant>_<split>_s<seed>)

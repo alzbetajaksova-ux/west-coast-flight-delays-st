@@ -33,23 +33,44 @@ from src.eval.compare import (average_seeds, cell_mask, compare_table, load, pai
 BASELINES = ["linear_varx", "seasonal_ar1", "persistence"]
 FOLDS = ["Q1", "Q2", "Q3", "Q4"]
 RAIN = ["Dážď slabý", "Dážď stredný/silný"]
+# Iba finálne modely s predvolenými hyperparametrami. Behy z ladenia alebo experimentov
+# (napr. cnnlstm_E1_L48) majú v názve zmenené parametre a do porovnania nepatria – iné L by
+# zmenilo testovacie okná všetkých modelov.
+MODEL_NAME = re.compile(r"(tgcn|tgcnskip)_(chain|dist|flights|identity)|(cnnlstm|convlstm)_(E1|E2)")
 
 
 def discover(split: str) -> dict[str, dict[int, list]]:
-    """{ 'tgcn_flights': {seed: [súbory pre split/foldy]} } pre modely C (a D, ak dodržia názov)."""
+    """{ 'tgcn_flights': {seed: [súbory pre split/foldy]} } pre finálne modely C a D (MODEL_NAME)."""
     res = path("results")
     parts = FOLDS if split == "folds" else [split]
     found: dict[str, dict[int, dict]] = defaultdict(lambda: defaultdict(dict))
+    skipped = set()
     for f in res.glob("preds_*_s*.npz"):
         m = re.match(r"preds_(.+)_(main|Q[1-4])_s(\d+)\.npz$", f.name)
-        if m and m.group(2) in parts:
-            found[m.group(1)][int(m.group(3))][m.group(2)] = f
+        if not m or m.group(2) not in parts:
+            continue
+        if not MODEL_NAME.fullmatch(m.group(1)):
+            skipped.add(m.group(1))
+            continue
+        found[m.group(1)][int(m.group(3))][m.group(2)] = f
+    if skipped:
+        print(f"vynechané (nie finálny model): {sorted(skipped)}")
     out = {}
     for name, seeds in found.items():
         full = {s: [d[p] for p in parts] for s, d in seeds.items() if all(p in d for p in parts)}
         if full:
             out[name] = full
     return out
+
+
+def check_same_windows(models: dict) -> None:
+    """Všetky modely musia mať rovnaké testovacie okná (t0). align() by inak potichu orezal
+    test všetkých modelov na prienik – radšej skončiť s chybou."""
+    names = list(models)
+    ref = np.asarray(models[names[0]]["t0"])
+    bad = [n for n in names[1:] if not np.array_equal(np.asarray(models[n]["t0"]), ref)]
+    if bad:
+        raise SystemExit(f"Iné testovacie okná (t0) ako {names[0]}: {bad} – iné L, H alebo rozdelenie?")
 
 
 def main() -> None:
@@ -74,6 +95,7 @@ def main() -> None:
                 ok = p["mask"][:, k] > 0
                 seed_rows.append(dict(model=name, seed=s, horizon=int(h),
                                       MAE=float(np.abs(p["y_pred"] - p["y_true"])[:, k][ok].mean())))
+    check_same_windows(models)
     sd = pd.DataFrame(seed_rows)
     if not sd.empty:
         sd.groupby(["model", "horizon"])["MAE"].agg(["mean", "std", "count"]).round(3).to_csv(T / f"{tag}_seeds.csv")

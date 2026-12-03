@@ -20,7 +20,7 @@ import pandas as pd
 
 from src.data.config import path
 from src.eval.compare import average_seeds, compare_table, load, pairwise_table
-from src.eval.run_c import BASELINES, FOLDS, discover
+from src.eval.run_c import BASELINES, FOLDS, check_same_windows, discover
 
 EVALS = {"main": ["main"], "folds": FOLDS}
 REFERENCE = "linear_varx"
@@ -43,7 +43,8 @@ def load_models(ev: str) -> tuple[dict, pd.DataFrame]:
                 ok = p["mask"][:, k] > 0
                 rows.append(dict(model=name, seed=s, horizon=int(h),
                                  MAE=float(np.abs(p["y_pred"] - p["y_true"])[:, k][ok].mean())))
-    return models, pd.DataFrame(rows)
+    check_same_windows(models)
+    return models, pd.DataFrame(rows, columns=["model", "seed", "horizon", "MAE"])
 
 
 def main() -> None:
@@ -53,6 +54,9 @@ def main() -> None:
     for ev in EVALS:
         models, seeds = load_models(ev)
         print(ev, "modely:", list(models))
+        if not any(m.startswith(PREFIX) for m in models):
+            print(f"  {ev}: žiadne predikcie CNN-LSTM – preskočené")
+            continue
         t = compare_table(models, by=("horizon",))
         st = seeds.groupby(["model", "horizon"])["MAE"].agg(MAE_seed_mean="mean", MAE_seed_sd="std",
                                                             seeds="count").reset_index()
@@ -66,6 +70,8 @@ def main() -> None:
         for by in (("horizon",), ("horizon", "weather_cat")):
             diffs.append(pairwise_table(models, pairs=pairs, by=by).assign(eval=ev))
 
+    if not summary:
+        raise SystemExit("Žiadne predikcie CNN-LSTM (results/preds_cnnlstm_<E1|E2>_<split>_s<seed>.npz).")
     first = lambda df: df[["eval"] + [c for c in df.columns if c != "eval"]]  # noqa: E731
     summary = first(pd.concat(summary, ignore_index=True))
     summary.round(4).to_csv(out / "D_porovnanie.csv", index=False)
