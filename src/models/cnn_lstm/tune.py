@@ -34,7 +34,7 @@ def main() -> None:
     for hp in configs(seed):
         for variant in ("E1", "E2"):
             done = set(pd.read_csv(out)["run"]) if out.exists() else set()
-            if f"cnnlstm_{run_name(variant, hp)}_s{seed}_main" not in done:
+            if f"cnnlstm_{run_name(variant, hp)}_main_s{seed}" not in done:
                 log_runs([train_one(variant, "main", seed, hp, epochs=60, batch=64, save_test=False)], FILE)
     print(pd.read_csv(out).sort_values(["variant", "val_mae_min"]).to_string())
 

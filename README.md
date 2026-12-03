@@ -149,13 +149,18 @@ pairwise_table(m, by=("horizon",))                       # ΔMAE (A − B) + CI,
 
 ## Mriežka a CNN-LSTM (osoba D) – stav: mriežka hotová, CNN-LSTM vyladený, predikcie pre `main` a foldy Q1–Q4
 
+`X_grid*.npy` nie sú v gite (62 + 86 MB) – po klonovaní repozitára ich treba najskôr postaviť:
+
 ```bash
 py -3.11 -m src.grid.build_grid               # data/processed/X_grid*.npy, scaler_grid*.json (~5 s)
-# CNN-LSTM: navyše keras + torch; results/preds_cnnlstm_*.npz, results/tables/D/cnnlstm_runs.csv
+# CNN-LSTM: navyše keras + torch; results/preds_cnnlstm_<E1|E2>_<split>_s<seed>.npz, results/tables/D/cnnlstm_runs.csv
 py -3.11 -m src.models.cnn_lstm.tune          # 12 konfigurácií × E1, E2 podľa validácie -> cnnlstm_tuning.csv
 py -3.11 -m src.models.cnn_lstm.train --variant E1 E2 --split main Q1 Q2 Q3 Q4 --seeds 42 43 44
-py -3.11 -m src.models.cnn_lstm.compare       # všetky preds_*.npz -> results/tables/D/D_porovnanie*.csv, D_rozdiely.csv
+py -3.11 -m src.models.cnn_lstm.compare       # CNN-LSTM vs. baseline cez src/eval -> results/tables/D/D_porovnanie*.csv, D_rozdiely.csv
 ```
+
+Hodnotenie CNN-LSTM ide cez spoločný kód `src/eval/` (ako TGCN): seedy sa priemerujú ako ensemble
+predikcií, MAE jednotlivých seedov je iba stabilita. Preto sú čísla nižšie ako pôvodné „priemer chýb seedov“.
 
 Ladenie (1 seed, validačná MAE, test sa nečíta) vybralo pre E1 aj E2 predvolenú konfiguráciu:
 depth 2, filters 32, latent = units 64, dropout 0,2, lr 0,001 (validačná MAE 6,14 a 6,31 min). Rozdiely oproti

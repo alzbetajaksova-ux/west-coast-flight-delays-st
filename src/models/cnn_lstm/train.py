@@ -2,7 +2,8 @@
 
     py -m src.models.cnn_lstm.train --variant E1 E2 --split main --seeds 42 43 44
 
-Výstupy: results/preds_cnnlstm_<variant>[_<zmeny>]_s<seed>_<split>.npz (formát kontraktu, minúty)
+Výstupy: results/preds_cnnlstm_<variant>[_<zmeny>]_<split>_s<seed>.npz (formát kontraktu, minúty;
+         rovnaká schéma ako preds_<model>_<variant>_<split>_s<seed>.npz u TGCN, ktorú číta src.eval.run_c)
          results/tables/D/cnnlstm_runs.csv (parametre, čas tréningu, validačná MAE)
 Test sa použije iba na uloženie predikcií; epochu vyberá validačná MAE.
 """
@@ -77,7 +78,7 @@ def train_one(variant: str, split: str, seed: int, hp: dict, epochs: int, batch:
     ).history
     secs = time.time() - t
 
-    name = f"cnnlstm_{run_name(variant, hp)}_s{seed}_{split}"
+    name = f"cnnlstm_{run_name(variant, hp)}_{split}_s{seed}"
     if save_test:
         te = GridDataset(variant, L=hp["L"], split=split, part="test", normalize_y=True)
         pred = te.inverse_y(model.predict(Batches(te, 256), verbose=0)[..., 0])
