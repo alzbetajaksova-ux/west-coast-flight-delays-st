@@ -49,16 +49,25 @@ def _localize(naive: pd.Series, tz: str, report: dict, key: str) -> pd.Series:
     return loc.dt.tz_convert("UTC").dt.tz_localize(None)
 
 
-def load_raw() -> pd.DataFrame:
+def load_raw(chunksize: int = 500_000) -> pd.DataFrame:
+    """Načíta surové lety po blokoch a hneď filtruje na 6 letísk.
+
+    Celý súbor má 3,25 GB; načítanie naraz spadne na počítači s ~8 GB RAM.
+    Po blokoch sa v pamäti drží iba blok + lety cez naše letiská.
+    """
     cfg = load_config()
-    f = pd.read_csv(
-        path("raw_flights"), engine="pyarrow", usecols=COLS,
+    six = set(cfg["nodes"])
+    parts = []
+    reader = pd.read_csv(
+        path("raw_flights"), engine="c", usecols=COLS, chunksize=chunksize,
         dtype={"CRSDepTime": str, "DepTime": str, "CRSArrTime": str, "Tail_Number": str,
                "Flight_Number_Reporting_Airline": str, "CancellationCode": str},
     )
-    six = set(cfg["nodes"])
-    f = f[f["Origin"].isin(six) | f["Dest"].isin(six)].copy()
-    f["FlightDate"] = pd.to_datetime(f["FlightDate"])
+    for chunk in reader:
+        parts.append(chunk[chunk["Origin"].isin(six) | chunk["Dest"].isin(six)])
+    f = pd.concat(parts, ignore_index=True)
+    # rovnaká presnosť ako pri pôvodnom načítaní cez pyarrow
+    f["FlightDate"] = pd.to_datetime(f["FlightDate"]).astype("datetime64[ms]")
     return f
 
 
