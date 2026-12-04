@@ -292,18 +292,18 @@ a model ho berie z vlastných príznakov letiska, nie od susedov.
 (`C4_mae_podla_letisk.png`, `C5_priklad_sfo.png`, `C_main_by_weather.csv`, `C_main_by_airport.csv`;
 ensemble 3 seedov)
 
-**MAE (min) podľa počasia v cieľovej hodine:**
+**MAE (min) podľa počasia v cieľovej hodine** (v zátvorke 95 % blokový bootstrap po dňoch):
 
 | Kategória (n, h = 1) | h | VARX | TGCN `flights` | TGCN A = I | TGCNSkip `flights` |
 |---|---|---|---|---|---|
-| Jasno (5 331) | 1 | 6,45 | 6,11 | 5,70 | **5,55** |
-| | 6 | 7,86 | 7,02 | 6,97 | **6,88** |
-| Dážď slabý (605) | 1 | 7,90 | 8,00 | **6,80** | 6,94 |
-| | 6 | 9,92 | 9,22 | **8,86** | 9,05 |
-| Dážď stredný/silný (113) | 1 | 9,86 | 11,91 | 9,26 | **9,08** |
-| | 6 | **14,15** | 15,01 | 14,63 | 14,48 |
-| Hmla (546) | 1 | 7,88 | 8,84 | 7,56 | **7,35** |
-| | 6 | 9,67 | 9,58 | **9,12** | 9,28 |
+| Jasno (5 331) | 1 | 6,45 (6,1–6,8) | 6,11 (5,7–6,6) | 5,70 (5,3–6,1) | **5,55 (5,2–5,9)** |
+|  | 6 | 7,86 (7,3–8,5) | 7,02 (6,4–7,8) | 6,97 (6,4–7,7) | **6,88 (6,3–7,6)** |
+| Dážď slabý (605) | 1 | 7,90 (6,8–9,0) | 8,00 (6,7–9,3) | **6,80 (5,9–7,7)** | 6,94 (6,0–7,9) |
+|  | 6 | 9,92 (8,4–11,5) | 9,22 (7,5–11,1) | **8,87 (7,3–10,5)** | 9,05 (7,4–10,8) |
+| Dážď stredný/silný (113) | 1 | 9,86 (8,1–11,8) | 11,91 (9,4–14,7) | 9,26 (7,2–11,6) | **9,08 (7,2–11,2)** |
+|  | 6 | **14,15 (9,5–19,4)** | 15,01 (9,9–20,7) | 14,63 (9,4–20,7) | 14,48 (9,3–20,2) |
+| Hmla (546) | 1 | 7,88 (5,7–10,8) | 8,84 (5,9–13,1) | 7,56 (5,0–11,4) | **7,35 (4,8–11,1)** |
+|  | 6 | 9,67 (6,4–14,6) | 9,58 (6,0–15,2) | **9,12 (5,6–14,5)** | 9,28 (5,7–14,8) |
 
 * **H1 (časť):** chyba rastie s intenzitou počasia u všetkých modelov – Jasno 5,6, slabý dážď 6,9,
   hmla 7,4, silný dážď 9,1 min (TGCNSkip, h = 1). Silný dážď je najťažší a pri h = 6 ho nijaký model
@@ -349,14 +349,26 @@ Nejde o chybu implementácie, ale o dôsledok **stratovej funkcie a tvaru cieľa
 
 * Cieľ je silne **pravostranne zošikmený**: na teste je priemer 7,9 min, medián 3,9 min, šikmosť 3,7
   (1.3). Väčšinu hodín je meškanie malé, zriedka extrémne (dážď v SFO: 60–110 min).
-* Neurónové modely minimalizujú **L1 (TGCN) alebo Huberovu stratu (CNN-LSTM, ConvLSTM)**, ktorá sa
-  pri veľkých chybách správa ako L1. Optimom L1 je **podmienený medián**, nie priemer; pri šikmom
-  rozdelení je medián pod priemerom, takže priemerná chyba je záporná. VARX a sezónne baseline sa odhadujú cez MSE (optimum = priemer), preto majú bias
-  blízko nuly.
-* Overenie na TGCNSkip `flights` (priemer predikcií 3 seedov): **medián** chyby je iba −0,7 / −1,1 / −1,2 min a model nadhodnotí
-  42–44 % hodín – pre medián teda predikuje takmer nestranne. Ak by sme predikcie posunuli o priemerný
-  bias nahor, **MAE by sa zhoršila** (h = 1: 5,89 → 6,11 min, h = 6: 7,41 → 7,72). Z pohľadu metriky
-  MAE je teda podhodnocovanie správne správanie, nie nedostatok.
+* TGCN minimalizuje **L1**, ktorej optimom je **podmienený medián**, nie priemer; pri šikmom rozdelení
+  je medián pod priemerom, takže priemerná chyba je záporná. CNN-LSTM a ConvLSTM minimalizujú
+  **Huberovu stratu** s δ = 1 na normalizovanom cieli, teda ≈ σ<sub>y</sub> = 12,4 min. Pod touto
+  hranicou je ≈ 86 % chýb, kde je strata kvadratická; jej optimum preto leží **medzi priemerom a
+  mediánom**. K mediánu ju ťahá práve chvost rozdelenia: veľké chyby (vrcholy meškania) sú v lineárnej
+  časti straty a vážia rovnako ako pri L1. Výsledný bias je takmer rovnaký ako pri čistej L1
+  (h = 3: CNN-LSTM −3,52, TGCNSkip −3,61 min). VARX a sezónne baseline sa odhadujú cez MSE
+  (optimum = priemer), preto majú bias blízko nuly.
+* Overenie (hlavný test, priemer predikcií 3 seedov, h = 1 / 3 / 6):
+
+  | Model | medián chyby (min) | nadhodnotené hodiny | MAE → po posune predikcií o priemerný bias nahor |
+  |---|---|---|---|
+  | TGCNSkip `flights` (L1) | −0,73 / −1,11 / −1,22 | 44 / 42 / 42 % | 5,89 → 6,11 / 6,78 → 7,06 / 7,41 → 7,72 |
+  | CNN-LSTM E1 (Huber, D) | −0,55 / −0,85 / −0,92 | 47 / 44 / 44 % | 6,43 → 6,76 / 6,86 → 7,19 / 7,39 → 7,78 |
+
+  Medián chyby je blízko nuly a obidva modely nadhodnotia takmer polovicu hodín – okolo mediánu
+  predikujú takmer nestranne. Posun o priemerný bias **MAE vždy zhorší** (o 0,2–0,4 min). Z pohľadu
+  metriky MAE je teda podhodnocovanie správne správanie, nie nedostatok. Posun je tu pre jednoduchosť
+  odhadnutý priamo na teste; korektnejšie by bolo odhadnúť ho na validácii, na závere to však nič
+  nemení – zhoršenie MAE nastane pri akomkoľvek posune smerom k priemeru.
 * Cena je na **vrcholoch**: model, ktorý mieri na medián, systematicky podhodnotí veľké meškania
   (príklad SFO vyššie), čo sa prejaví vyššou RMSE. Ak by úlohou bolo odhadnúť priemerné meškanie
   (napr. súčet meškaní na plánovanie), treba stratu MSE alebo kvantilovú stratu pre vyšší kvantil –
@@ -472,7 +484,8 @@ X<sub>t</sub> aj skrytý stav H<sub>t</sub> sú mapy [17 × 9 × kanály]:
 | strata | Huberova strata s maskou platných hodín, normalizované *y* | rovnako ako CNN-LSTM (D) |
 | tréning | Adam (lr 10⁻³, orezanie gradientu 1,0), dávka 64, ReduceLROnPlateau (×0,5 po 3 epochách), skoré zastavenie (trpezlivosť 8) s návratom k najlepším váham | rovnako ako CNN-LSTM (D) |
 
-Model má **≈ 381 tisíc parametrov (E1) / 410 tisíc (E2)** – 30× viac ako TGCN, väčšinu tvoria jadrá
+Model má pri predvolenej konfigurácii **≈ 381 tisíc parametrov (E1) / 410 tisíc (E2)** – 30× viac ako
+TGCN (vybraná konfigurácia E2 po ladení má 222 tisíc, 3.11), väčšinu tvoria jadrá
 5 × 5 v bránach. Výpočtovo je to najťažší model: každú z 24 hodín počíta 2 vrstvy × 4 brány konvolúcie
 cez celú mapu. Na CPU (8 jadier) trvá jedna dávka desiatky sekúnd, preto ladenie aj finálne behy bežia
 na GPU (Kaggle, notebook `notebooks/03_convlstm_gpu.ipynb`); kód je rovnaký.
@@ -529,9 +542,13 @@ sa tým nemení.
 | lineárny VARX (A) | 6 × 22 | 57 024 | 6,76 / 7,52 / 8,31 | 6,59 / 7,13 / 7,63 |
 | **TGCNSkip `flights`** | graf | 12 635 | **5,89 / 6,78 / 7,41** | **5,67 / 6,50 / 6,92** |
 | ConvLSTM E1 | mriežka | 381 155 | 6,35 / 7,05 / 7,51 | 6,16 / 6,80 / 7,22 |
-| ConvLSTM E2 | mriežka | 221 635 | 6,51 / 7,09 / 7,65 | 6,30 / 6,82 / 7,18 |
+| ConvLSTM E2 ¹ | mriežka | 221 635 | 6,51 / 7,09 / 7,65 | 6,30 / 6,82 / 7,18 |
 | CNN-LSTM E1 (D) | mriežka | 92 178 | 6,43 / 6,86 / 7,39 | 6,31 / 6,68 / 7,10 |
 | CNN-LSTM E2 (D) | mriežka | 94 770 | 6,74 / 7,10 / 7,66 | 6,50 / 6,79 / 7,15 |
+
+¹ Pre ConvLSTM vyhrali v ladení (3.10) pre E1 a E2 **iné konfigurácie**: E1 2 vrstvy, 32 filtrov,
+jadro 5 × 5, lr 10⁻³; E2 1 vrstva, 64 filtrov, jadro 3 × 3, lr 3·10⁻⁴ – preto má E2 menej parametrov.
+Pri CNN-LSTM vyhrala pre oba varianty rovnaká (predvolená) konfigurácia.
 
 **Párové rozdiely ΔMAE = A − B (min, foldy, 95 % CI, Diebold–Mariano):**
 
@@ -551,22 +568,29 @@ vychádzajú rovnaké znamienka, iba so širšími intervalmi (ConvLSTM − TGCN
   min pred CNN-LSTM), s 30× menej parametrami ako ConvLSTM. Pri h = 6 na hlavnom teste sú TGCNSkip,
   ConvLSTM a CNN-LSTM v rámci 0,1 min – čím ďalší horizont, tým menej záleží na architektúre a tým viac
   na sezónnom profile.
-* **ConvLSTM vs. CNN-LSTM:** ConvLSTM je lepší pri h = 1, CNN-LSTM pri h = 3 a 6. Spojenie priestoru
-  a času v jednej bunke (ConvLSTM) pomáha pri krátkom horizonte, kde rozhodujú posledné hodiny;
-  pri dlhšom horizonte je jednoduchší CNN-LSTM s menej parametrami stabilnejší.
+* **ConvLSTM vs. CNN-LSTM:** na foldoch je ConvLSTM lepší pri h = 1, CNN-LSTM pri h = 3 a 6 (na hlavnom
+  teste je rozdiel pri h = 1 nevýznamný, p = 0,06). Možné vysvetlenie, ktoré sme netestovali:
+  spojenie priestoru a času v jednej bunke (ConvLSTM) môže pomáhať pri krátkom horizonte, kde
+  rozhodujú posledné hodiny, a jednoduchší CNN-LSTM s menej parametrami môže byť pri dlhšom
+  horizonte stabilnejší.
 * **Stabilita:** ConvLSTM E1 má na hlavnom teste sm. odchýlku cez seedy až 0,41 min pri h = 1 (seed 43
   sa zastavil po 1. epoche), TGCNSkip 0,06 a CNN-LSTM 0,12. Na foldoch je rozptyl ConvLSTM ≤ 0,11 min.
   Ensemble 3 seedov tento rozptyl tlmí, preto porovnávame priemer predikcií.
 
-**Po počasí** (foldy, h = 1 / h = 6, MAE min):
+**Po počasí** (foldy, MAE min, v zátvorke 95 % blokový bootstrap po dňoch):
 
-| Počasie (n pri h = 1) | VARX | TGCNSkip | ConvLSTM E1 | CNN-LSTM E1 |
-|---|---|---|---|---|
-| Jasno (35 752) | 6,47 / 7,47 | **5,57 / 6,74** | 6,04 / 7,05 | 6,18 / 6,92 |
-| Dážď slabý (2 634) | 7,24 / 8,47 | **6,18 / 7,74** | 6,83 / 7,98 | 6,89 / 7,90 |
-| Dážď stredný/silný (301) | 9,02 / 12,11 | **8,46** / 12,42 | 9,42 / 12,12 | 9,54 / 12,51 |
-| Hmla (1 657) | 7,45 / 8,89 | **6,44 / 8,41** | 6,99 / 8,51 | 7,33 / 8,60 |
-| Sneh (61) | **8,85 / 9,88** | 9,20 / 10,98 | 9,54 / 10,94 | 10,49 / 10,84 |
+| Kategória (n, h = 1) | h | VARX | TGCNSkip | ConvLSTM E1 | CNN-LSTM E1 |
+|---|---|---|---|---|---|
+| Jasno (35 752) | 1 | 6,47 (6,3–6,6) | **5,57 (5,4–5,7)** | 6,04 (5,9–6,2) | 6,18 (6,0–6,3) |
+|  | 6 | 7,47 (7,3–7,7) | **6,74 (6,5–7,0)** | 7,05 (6,9–7,3) | 6,92 (6,7–7,1) |
+| Dážď slabý (2 634) | 1 | 7,24 (6,8–7,7) | **6,18 (5,8–6,6)** | 6,83 (6,5–7,3) | 6,89 (6,5–7,3) |
+|  | 6 | 8,47 (7,8–9,1) | **7,74 (7,1–8,4)** | 7,98 (7,4–8,6) | 7,90 (7,3–8,6) |
+| Dážď stredný/silný (301) | 1 | 9,02 (8,0–10,2) | **8,46 (7,4–9,7)** | 9,42 (8,1–10,9) | 9,54 (8,1–11,1) |
+|  | 6 | **12,11 (9,9–15,0)** | 12,43 (10,1–15,3) | 12,12 (9,7–15,2) | 12,51 (10,1–15,5) |
+| Hmla (1 657) | 1 | 7,45 (6,4–8,7) | **6,44 (5,4–8,0)** | 6,99 (6,0–8,5) | 7,33 (6,2–8,8) |
+|  | 6 | 8,89 (7,5–10,8) | **8,41 (6,9–10,4)** | 8,51 (7,1–10,5) | 8,60 (7,1–10,5) |
+| Sneh (61) | 1 | **8,85 (6,9–11,2)** | 9,20 (7,0–11,8) | 9,54 (7,6–11,7) | 10,49 (7,7–13,5) |
+|  | 6 | **9,88 (8,2–11,2)** | 10,98 (9,3–12,3) | 10,94 (9,5–12,0) | 10,84 (8,9–12,0) |
 
 * Poradie TGCNSkip < ConvLSTM ≈ CNN-LSTM < VARX platí v jasne, pri slabom daždi aj v hmle.
 * Pri **strednom/silnom daždi a h = 6** sú všetky modely na úrovni VARX (12,1–12,5 min) – pri 300
@@ -580,7 +604,7 @@ vychádzajú rovnaké znamienka, iba so širšími intervalmi (ConvLSTM − TGCN
 **Príklad SFO** (C5 dole, h = 3, 21. 11. 2018): pri vrchole 111 min predikujú TGCNSkip ≈ 50, VARX ≈ 49,
 ConvLSTM ≈ 45 a CNN-LSTM ≈ 44 min; všetky nárast zachytia s oneskorením 2–3 h. Najvyšší vrchol
 v okne dosiahne CNN-LSTM (≈ 65 min). ConvLSTM je počas celého dňa najviac „vyhladený“ – zodpovedá to
-konvolúcii 5 × 5, ktorá mieša bunku SFO s okolím (obdoba oversmoothingu TGCN, 3.5, ale slabšia vďaka
+konvolúcii 5 × 5 (ConvLSTM E1), ktorá mieša bunku SFO s okolím (obdoba oversmoothingu TGCN, 3.5, ale slabšia vďaka
 tomu, že vlastná bunka má v jadre samostatnú váhu).
 
 **E1 vs. E2 – prínos počasia mimo letísk (H5).** Pri ConvLSTM aj CNN-LSTM je E2 **horší alebo rovnaký**
@@ -589,10 +613,15 @@ ako E1:
 | E2 − E1 (foldy) | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
 | ConvLSTM | +0,14 (0,12; 0,17) | +0,02 (n. s.) | −0,04 (CI −0,09; 0,00) |
-| CNN-LSTM (D) | +0,20 | +0,11 | +0,06 |
+| CNN-LSTM (D) | +0,20 (0,16; 0,23) | +0,11 (0,07; 0,15) | +0,05 (0,00; 0,11) |
 
 Ani po počasí E2 nepomôže: pri ConvLSTM a slabom daždi je rozdiel +0,12 (h = 1) až −0,04 min (h = 6,
-n. s.), pri strednom/silnom daždi a h = 6 dokonca +0,69 min (CI 0,15; 1,21). **H5 sa nepotvrdila** –
+n. s.), pri strednom/silnom daždi a h = 6 dokonca +0,69 min (CI 0,15; 1,21).
+
+*Pozor pri ConvLSTM:* E1 a E2 majú inú vybranú konfiguráciu (pozn. ¹), takže rozdiel E2 − E1 mieša
+vstup s architektúrou. Čisté porovnanie dáva ladenie pri **rovnakej** (predvolenej) architektúre:
+validačná MAE E1 6,23 vs. E2 6,33 min (1 seed) – E2 je horší aj tam. Pri CNN-LSTM je porovnanie
+čisté (rovnaká konfigurácia). **H5 sa nepotvrdila** –
 počasie zo staníc v okolí model nevyužije lepšie, než to, čo už vidí na samotných letiskách. Možné
 dôvody: (i) 9 kanálov navyše na riedkej mriežke (86 zo 153 buniek má stanicu) zvyšuje šum viac ako
 signál pri ≈ 5 800 oknách; (ii) počasie, ktoré k letisku dorazí, model v okne L = 24 h uvidí aj na
@@ -602,8 +631,8 @@ priestorovej informácie bez vhodného spôsobu, ako ju oddeliť od vlastného s
 
 **Čas tréningu** (orientačne, rôzny hardvér): TGCNSkip ≈ 8,5 min/beh na CPU (medián, 8 jadier, ≈ 22 epoch),
 ConvLSTM ≈ 8 min/beh na GPU T4 (12 epoch; na našom CPU trvala jedna dávka desiatky sekúnd, teda
-rádovo hodiny na beh), CNN-LSTM ≈ 4–5 min
-(D). Časy z ladenia (paralelné behy) sa nepoužívajú.
+rádovo hodiny na beh), CNN-LSTM ≈ 4–5 min/beh na notebookovom GPU RTX 4050 (D, `cnnlstm_runs.csv`).
+Časy z ladenia (paralelné behy) sa nepoužívajú.
 
 ## 3.12 Graf vs. mriežka: výhody a obmedzenia
 
