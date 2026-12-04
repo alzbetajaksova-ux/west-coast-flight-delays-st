@@ -15,7 +15,8 @@ from keras import layers
 
 def build_model(L: int, rows: int, cols: int, channels: int, n_h: int = 3, n_nodes: int = 6,
                 depth: int = 2, filters: int = 32, latent: int = 64, units: int = 64,
-                dropout: float = 0.2, lr: float = 1e-3) -> keras.Model:
+                dropout: float = 0.2, lr: float = 1e-3, loss: str = "huber") -> keras.Model:
+    """loss: "huber" (δ = 1 na normalizovanom cieli ≈ σ_y) alebo "mae" (L1 ako TGCN) – krok 6, bias."""
     x = inp = keras.Input((L, rows, cols, channels))
     for d in range(depth):
         x = layers.TimeDistributed(layers.Conv2D(filters * 2 ** d, 3, padding="same", activation="relu"))(x)
@@ -29,7 +30,8 @@ def build_model(L: int, rows: int, cols: int, channels: int, n_h: int = 3, n_nod
     model.compile(
         optimizer=keras.optimizers.Adam(lr, clipnorm=1.0),
         # strata iba z platných hodín: súčet (strata × maska) / súčet masky
-        loss=keras.losses.Huber(reduction="mean_with_sample_weight"),
+        loss={"huber": keras.losses.Huber, "mae": keras.losses.MeanAbsoluteError}[loss](
+            reduction="mean_with_sample_weight"),
         weighted_metrics=[keras.metrics.MeanAbsoluteError(name="mae")],
     )
     return model

@@ -155,7 +155,7 @@ TGCNSkip `flights` 5,89 / 6,78 / 7,41 | 5,67 / 6,50 / 6,92; ConvLSTM E1 6,35 / 7
 CNN-LSTM E1 (D) 6,43 / 6,86 / 7,39 | 6,31 / 6,68 / 7,10; VARX 6,76 / 7,52 / 8,31 | 6,59 / 7,13 / 7,63.
 E2 (počasie mimo letísk) nepomôže ani ConvLSTM, ani CNN-LSTM (H5 sa nepotvrdila).
 
-## Mriežka a CNN-LSTM (osoba D) – stav: mriežka hotová, CNN-LSTM vyladený, predikcie pre `main` a foldy Q1–Q4
+## Mriežka, CNN-LSTM a porovnanie modelov (osoba D) – stav: hotové, kapitola 4 v `report/04_cnn_lstm_a_porovnanie.md`
 
 `X_grid*.npy` nie sú v gite (62 + 86 MB) – po klonovaní repozitára ich treba najskôr postaviť:
 
@@ -164,7 +164,8 @@ py -3.11 -m src.grid.build_grid               # data/processed/X_grid*.npy, scal
 # CNN-LSTM: navyše keras + torch; results/preds_cnnlstm_<E1|E2>_<split>_s<seed>.npz, results/tables/D/cnnlstm_runs.csv
 py -3.11 -m src.models.cnn_lstm.tune          # 12 konfigurácií × E1, E2 podľa validácie -> cnnlstm_tuning.csv
 py -3.11 -m src.models.cnn_lstm.train --variant E1 E2 --split main Q1 Q2 Q3 Q4 --seeds 42 43 44
-py -3.11 -m src.models.cnn_lstm.compare       # CNN-LSTM vs. baseline cez src/eval -> results/tables/D/D_porovnanie*.csv, D_rozdiely.csv
+py -3.11 -m src.models.cnn_lstm.bias          # krok 6: Huber vs. strata MAE vs. lr 3e-4 na validácii -> cnnlstm_bias.csv
+py -3.11 -m src.models.cnn_lstm.compare       # TGCNSkip, ConvLSTM, CNN-LSTM, baseline cez src/eval -> results/tables/D/D_*.csv
 ```
 
 Hodnotenie CNN-LSTM ide cez spoločný kód `src/eval/` (ako TGCN): seedy sa priemerujú ako ensemble
@@ -174,8 +175,12 @@ Ladenie (1 seed, validačná MAE, test sa nečíta) vybralo pre E1 aj E2 predvol
 depth 2, filters 32, latent = units 64, dropout 0,2, lr 0,001 (validačná MAE 6,14 a 6,31 min). Rozdiely oproti
 ďalším konfiguráciám v poradí (0,01–0,02 min) sú menšie než rozdiely medzi seedmi (0,2–0,3 min).
 
-Foldy Q1–Q4 spolu (8 644 okien, 3 seedy, MAE min, h = 1/3/6): E1 6,37 / 6,75 / 7,18; E2 6,58 / 6,87 / 7,25;
-VARX 6,59 / 7,13 / 7,63.
+Foldy Q1–Q4 spolu (8 644 okien, ensemble 3 seedov, MAE min, h = 1/3/6): E1 6,30 / 6,68 / 7,10; E2 6,50 / 6,79 / 7,15;
+VARX 6,58 / 7,13 / 7,63.
+
+`compare` zapíše do `results/tables/D/`: `D_porovnanie.csv` (MAE/RMSE s 95 % CI po horizontoch), `D_porovnanie_pocasie.csv`,
+`D_porovnanie_letiska.csv`, `D_rozdiely.csv` (ΔMAE s bootstrapom a Diebold–Mariano), `D_modely.csv` (parametre, čas),
+`D_letisko_pocasie.csv` (H1) a `D_rozdiely_letiska.csv` (E2 − E1 po letiskách, H5).
 
 | Variant | Súbor | Tvar | Obsah |
 |---|---|---|---|
