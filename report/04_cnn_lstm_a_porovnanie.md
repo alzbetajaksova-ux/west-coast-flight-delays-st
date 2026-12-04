@@ -229,8 +229,8 @@ Tučne = p<sub>DM</sub> < 0,001; nevýznamné rozdiely majú uvedené p<sub>DM</
   intervaly.
 * **Po letiskách** (foldy, `D_porovnanie_letiska.csv`) je TGCNSkip najlepší na všetkých 6 letiskách.
   CNN-LSTM je pri h = 3 a 6 lepší ako ConvLSTM na 5 zo 6 letísk (napr. SFO h = 6: 8,16 vs. 8,35 min),
-  pri h = 1 je ConvLSTM lepší na 5 zo 6. Pre všetky tri modely je najťažšie SJC (CNN-LSTM 7,74 min pri h = 1, 8,23 pri h = 6)
-  a najľahšie LAX (CNN-LSTM 5,12 pri h = 1; veľa letov na hodinu → stabilný priemer).
+  pri h = 1 je ConvLSTM lepší na 5 zo 6. Pri h = 1 je pre všetky tri modely najťažšie SJC (CNN-LSTM 7,74 min; pri h = 6 je
+  pre CNN-LSTM a TGCNSkip stále SJC, pre ConvLSTM SFO 8,35 vs. SJC 8,33) a najľahšie LAX (CNN-LSTM 5,12 pri h = 1; veľa letov na hodinu → stabilný priemer).
 
 ## 4.6 E1 vs. E2 – prínos počasia mimo letísk (H5)
 
@@ -251,22 +251,23 @@ Tučne = p<sub>DM</sub> < 0,001; nevýznamné rozdiely majú uvedené p<sub>DM</
   v LAX (+0,12, CI 0,04; 0,21), v SAN nerozlíšiteľný (+0,04, CI −0,04; 0,12); na hlavnom teste je horší
   v oboch (+0,27 a +0,35).
 * **ConvLSTM** má na foldoch pri h = 6 v LAX a SAN naopak **mierne zlepšenie** (−0,10, CI −0,18; −0,04
-  a −0,10, CI −0,18; −0,02) – presne ako predpovedá H5 – ale na hlavnom teste nie (+0,08 v oboch,
-  n. s.) a E1 a E2 majú pri ConvLSTM inú architektúru (pozn. ¹ v 3.11), takže ani to nie je čistý dôkaz.
+  a −0,10, CI −0,18; −0,02), ktoré sa však na hlavnom teste nepotvrdilo (+0,08 v oboch, n. s.). Ide
+  o 2 výsledky z 36 porovnaní (6 letísk × 3 horizonty × 2 vyhodnotenia), takže nemožno vylúčiť náhodu,
+  a E1 a E2 majú pri ConvLSTM navyše inú architektúru (pozn. ¹ v 3.11).
 
 **H5 sa nepotvrdila.** Pri CNN-LSTM, kde je porovnanie čisté, E2 nepomáha nikde. Pravdepodobný dôvod
 je v architektúre: 9 kanálov navyše na 86 bunkách sa po dvoch poolingoch a sploštení zmieša s kanálmi
 letísk do jedného vektora hodiny. Model tak nemá ako oddeliť „front sa blíži k LAX“ od „prší niekde
-v regióne“ a ďalšie vstupy pri ≈ 5 800 tréningových oknách pridajú viac šumu ako signálu. ConvLSTM,
-ktorý polohu zachová, náznak efektu H5 ukazuje – čo je v súlade s tým, že počasie z okolia potrebuje
-model, ktorý vie, kde sa nachádza.
+v regióne“ a ďalšie vstupy pri ≈ 5 800 tréningových oknách pridajú viac šumu ako signálu. Pri ConvLSTM,
+ktorý polohu zachová, je zlepšenie iba na foldoch a nemožno ho odlíšiť od náhody; či by počasie z okolia
+pomohlo modelu, ktorý vie, kde sa nachádza, by si vyžadovalo porovnanie s rovnakou architektúrou E1 a E2.
 
 ## 4.7 Podhodnocovanie meškania (krok 6)
 
 (`cnnlstm_bias.csv`, `bias.py`; test nepoužitý)
 
 Na teste majú všetky tri neurónové modely záporný priemer chyby (CNN-LSTM E1: −3,0 / −3,5 / −3,9 min
-pri h = 1 / 3 / 6), ale medián chyby iba −0,6 až −0,9 min a nadhodnotia 44–47 % hodín (3.11). Otázka
+pri h = 1 / 3 / 6), ale medián chyby iba −0,6 až −0,9 min a nadhodnotia 44–47 % hodín (3.7). Otázka
 kroku 6 znela, či za podhodnocovanie môže Huberova strata alebo príliš rýchle učenie. Pustili sme tri
 behy CNN-LSTM E1 (seed 42, hlavné rozdelenie) a chybu merali na **validácii** (september–október):
 
@@ -278,20 +279,21 @@ behy CNN-LSTM E1 (seed 42, hlavné rozdelenie) a chybu merali na **validácii** 
 
 (Predvolený beh zopakoval validačnú MAE z ladenia, 6,141 → 6,143.)
 
-* **Strata za to nemôže.** Strata MAE dá rovnakú validačnú MAE (rozdiel 0,002 min) a priemer chyby
+* **Výmena straty ani nižší lr podhodnocovanie neodstránia.** Strata MAE dá rovnakú validačnú MAE (rozdiel 0,002 min) a priemer chyby
   zmenší iba o 0,24 min. Huber s δ = 1 (≈ σ_y) a L1 sa správajú podobne: obe pri veľkých chybách
-  rastú lineárne, takže zriedkavé vrcholy ťahajú predpoveď nahor slabo.
+  rastú lineárne a mieria k mediánu, takže zriedkavé vrcholy ťahajú predpoveď nahor slabo. Strata
+  teda rolu hrá (3.7), ale Huber a L1 sa v nej nelíšia.
 * **Nižší lr** zmenší priemer chyby na −0,73, ale iba tak, že posunie celú predpoveď nahor: medián
   chyby stúpne na +1,33 min a model nadhodnotí 58 % hodín. Validačná MAE je o 0,16 min horšia (v rámci
   rozptylu seedov 0,2–0,3 min, ale v rovnakom smere ako v ladení, 4.2).
-* **Skutočný dôvod je tvar cieľa.** Na validácii je medián chyby kladný (model typickú hodinu mierne
+* **Dôvod je tvar cieľa spolu so stratou, ktorá mieri k mediánu.** Na validácii je medián chyby kladný (model typickú hodinu mierne
   nadhodnotí) a priemer záporný – záporný priemer teda nerobia „bežné“ hodiny, ale niekoľko veľkých
   vrcholov (60–110 min), ktoré nepredpovie žiadny model. Hodinový cieľ je silne zošikmený doprava (medián 4,2 vs. priemer 7,3 min, 1.3)
   a strata typu L1/Huber odhaduje niečo bližšie k mediánu než k priemeru. Na teste (november–december)
   je navyše medián chyby záporný, teda testovacie mesiace majú o niečo vyššie typické meškanie ako
   validácia – posun rozdelenia, ktorý ladenie nevidí.
 * **Dôsledok:** posun predpovede o konštantu nepomôže – posun o priemer zhorší testovú MAE na
-  6,76 / 7,19 / 7,78 a posun o medián ju zlepší iba o 0,01–0,05 min (3.11). Podhodnocovanie vrcholov
+  6,76 / 7,19 / 7,78 a posun o medián ju pri CNN-LSTM zlepší iba o 0,01–0,05 min (pri všetkých modeloch 0,02–0,09, 3.7). Podhodnocovanie vrcholov
   je vlastnosť úlohy (dáta + MAE ako hlavná metrika), nie chyba tréningu. Ak by bolo cieľom
   zachytiť vrcholy, treba inú stratu (MSE, kvantilová strata pre horné kvantily) a hodnotiť RMSE
   alebo chybu nad prahom – za cenu horšej MAE.
@@ -349,7 +351,7 @@ so spojením na analýzu preberá kapitola 5.
 | H2 | `adj_flights` aspoň taký dobrý ako `dist`, `chain` | 3.6 | – | – |
 | H3 | graf vs. A = I: malý rozdiel celkovo | 3.6 | – | – |
 | H4 | priestor pomôže SAN/LAX pri daždi v SFO | 3.6 | – | – |
-| H5 | E2 zlepší LAX, SAN pri h = 6 | – | náznak na foldoch (−0,10), nie na hlavnom teste; architektúra E1 ≠ E2 | **nepotvrdená** (E2 horší, +0,05 až +0,31) |
+| H5 | E2 zlepší LAX, SAN pri h = 6 | – | **nepotvrdená** (náznak iba na foldoch, −0,10; architektúra E1 ≠ E2) | **nepotvrdená** (E2 horší, +0,05 až +0,31) |
 | H6 | spojený priestor a čas ≥ CNN-LSTM | **platí** (lepší všade alebo rovnaký) | **čiastočne** (lepší iba pri h = 1) | – |
 | H7 | zlepšenie oproti VARX malé | platí (−0,6 až −0,9 min) | platí (−0,3 až −0,8 min) | **platí** (−0,3 až −0,9 min) |
 | H8 | o snehu sa nedá urobiť záver | platí | platí | **platí** (CI 3–6 min, vyššia MAE ako VARX) |
