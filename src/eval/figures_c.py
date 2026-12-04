@@ -10,7 +10,8 @@ Predpoklad: predikcie v results/ (TGCN behy + baseline od A) a tabuľky z `pytho
   C2_oversmoothing.png         váha vlastného uzla v GCN, prínos grafu (vs. A = I), prínos skip cesty
   C3_mae_podla_pocasia.png     MAE podľa počasia (foldy, h = 1 a 6), s n a 95 % CI
   C4_mae_podla_letisk.png      MAE podľa letiska (hlavný test, h = 1 a 6)
-  C5_priklad_sfo.png           skutočné vs. predikované meškanie v SFO počas dažďa (h = 1)
+  C5_priklad_sfo.png           skutočné vs. predikované meškanie v SFO počas dažďa (h = 1 a h = 3,
+                               TGCN, TGCNSkip, ConvLSTM, CNN-LSTM, VARX)
   C6_priebeh_treningu.png      validačná MAE po epochách
 """
 from __future__ import annotations
@@ -40,6 +41,10 @@ STYLE = {  # farby baseline ako v A5_baseline.png
     "tgcn_identity": ("TGCN A = I", "#b39ddb", "--"),
     "tgcnskip_flights": ("TGCNSkip flights", "#c0392b", "-"),
     "tgcnskip_identity": ("TGCNSkip A = I", "#6a3d9a", "-"),
+    "convlstm_E1": ("ConvLSTM E1", "#e69f00", "-"),
+    "convlstm_E2": ("ConvLSTM E2", "#f0c75e", "--"),
+    "cnnlstm_E1": ("CNN-LSTM E1 (D)", "#009e73", "-"),
+    "cnnlstm_E2": ("CNN-LSTM E2 (D)", "#7fcdbb", "--"),
 }
 ADJ_COL = {"flights": "#c0392b", "dist": "#e6550d", "chain": "#7f8c8d"}
 
@@ -188,36 +193,47 @@ def fig_airports() -> None:
 
 
 def fig_example() -> None:
-    """3 dni v teste s najväčším počtom hodín dažďa v SFO; h = 1."""
+    """3 dni v teste s najväčším počtom hodín dažďa v SFO.
+    Hore h = 1 (oversmoothing štandardného TGCN), dole h = 3 (graf vs. mriežka: TGCNSkip, ConvLSTM, CNN-LSTM)."""
     ts = pd.read_csv(path("processed") / "timestamps.csv", parse_dates=["time_local"])
-    p_s = preds("tgcnskip_flights", "main")
-    p_v = preds("linear_varx", "main")
-    p_i = preds("tgcn_flights", "main")
-    j, k = NODES.index("SFO"), 0
-    t = p_s["t0"] + 1
-    rain = np.isin(p_s["weather_cat"][:, k, j], [1, 2])
-    day = (t - t[0]) // 24
-    start_day = int(pd.Series(rain).groupby(day).sum().rolling(3).sum().idxmax()) - 2
-    sel = (day >= start_day) & (day < start_day + 3)
-    tl = ts["time_local"].to_numpy()[t[sel]]
-    ok = p_s["mask"][sel, k, j] > 0
-    fig, ax = plt.subplots(figsize=(13, 4.2))
-    for i in np.flatnonzero(rain[sel]):
-        c = CAT_COLORS[CATS[p_s["weather_cat"][sel][i, k, j]]]
-        ax.axvspan(tl[i], tl[i] + np.timedelta64(1, "h"), color=c, alpha=0.25, lw=0)
-    yt = np.where(ok, p_s["y_true"][sel, k, j], np.nan)
-    ax.plot(tl, yt, color="black", lw=1.8, marker="o", ms=3, label="skutočnosť")
-    for p, m in [(p_v, "linear_varx"), (p_i, "tgcn_flights"), (p_s, "tgcnskip_flights")]:
-        lab, col, ls = STYLE[m]
-        ax.plot(tl, np.where(ok, p["y_pred"][sel, k, j], np.nan), color=col, ls=ls, lw=1.5, label=lab)
-    ax.plot([], [], color=CAT_COLORS["Dážď slabý"], alpha=0.5, lw=8, label="dážď v SFO (slabý)")
-    ax.plot([], [], color=CAT_COLORS["Dážď stredný/silný"], alpha=0.5, lw=8, label="dážď v SFO (stredný/silný)")
-    ax.set_ylabel("priemerné meškanie odletov (min)")
-    ax.set_xlabel("miestny čas (US/Pacific)")
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d. %m. %H:%M"))
-    ax.set_title(f"SFO, h = 1: predikcia vs. skutočnosť, {pd.Timestamp(tl[0]):%d. %m.}–"
-                 f"{pd.Timestamp(tl[-1]):%d. %m. %Y} (3 dni s najviac hodinami dažďa v teste)")
-    ax.legend(fontsize=9, ncol=3, loc="upper left")
+    tl_all = ts["time_local"].to_numpy()
+    P = {m: preds(m, "main") for m in ["linear_varx", "tgcn_flights", "tgcnskip_flights", "convlstm_E1", "cnnlstm_E1"]}
+    ref = P["tgcnskip_flights"]
+    j = NODES.index("SFO")
+    # výber dní podľa cieľovej hodiny pre h = 1 (rovnaké okno pre oba panely)
+    t1 = ref["t0"] + 1
+    rain1 = np.isin(ref["weather_cat"][:, 0, j], [1, 2])
+    day1 = (t1 - t1[0]) // 24
+    start_day = int(pd.Series(rain1).groupby(day1).sum().rolling(3).sum().idxmax()) - 2
+    t_lo, t_hi = t1[0] + 24 * start_day, t1[0] + 24 * (start_day + 3)
+
+    fig, axes = plt.subplots(2, 1, figsize=(13, 8), sharex=True)
+    panels = [(0, ["linear_varx", "tgcn_flights", "tgcnskip_flights"], "a) h = 1: oversmoothing štandardného TGCN"),
+              (1, ["linear_varx", "tgcnskip_flights", "convlstm_E1", "cnnlstm_E1"],
+               "b) h = 3: graf (TGCNSkip) vs. mriežka (ConvLSTM, CNN-LSTM)")]
+    for ax, (k, models, title) in zip(axes, panels):
+        h = int(ref["horizons"][k])
+        t = ref["t0"] + h
+        sel = (t >= t_lo) & (t < t_hi)
+        tl = tl_all[t[sel]]
+        ok = ref["mask"][sel, k, j] > 0
+        for i in np.flatnonzero(np.isin(ref["weather_cat"][sel, k, j], [1, 2])):
+            c = CAT_COLORS[CATS[ref["weather_cat"][sel][i, k, j]]]
+            ax.axvspan(tl[i], tl[i] + np.timedelta64(1, "h"), color=c, alpha=0.25, lw=0)
+        ax.plot(tl, np.where(ok, ref["y_true"][sel, k, j], np.nan), color="black", lw=1.8, marker="o", ms=3,
+                label="skutočnosť")
+        for m in models:
+            lab, col, ls = STYLE[m]
+            ax.plot(tl, np.where(ok, P[m]["y_pred"][sel, k, j], np.nan), color=col, ls=ls, lw=1.5, label=lab)
+        ax.plot([], [], color=CAT_COLORS["Dážď slabý"], alpha=0.5, lw=8, label="dážď v SFO (slabý)")
+        ax.plot([], [], color=CAT_COLORS["Dážď stredný/silný"], alpha=0.5, lw=8, label="dážď v SFO (stredný/silný)")
+        ax.set_ylabel("priemerné meškanie odletov (min)")
+        ax.set_title(title, loc="left", fontsize=11)
+        ax.legend(fontsize=9, ncol=3, loc="upper left")
+    axes[1].set_xlabel("miestny čas cieľovej hodiny (US/Pacific)")
+    axes[1].xaxis.set_major_formatter(mdates.DateFormatter("%d. %m. %H:%M"))
+    fig.suptitle(f"SFO: predikcia vs. skutočnosť, {pd.Timestamp(tl_all[t_lo]):%d. %m.}–"
+                 f"{pd.Timestamp(tl_all[t_hi - 1]):%d. %m. %Y} (3 dni s najviac hodinami dažďa v teste, priemer 3 seedov)")
     save(fig, "C5_priklad_sfo")
 
 
@@ -225,13 +241,15 @@ def fig_training() -> None:
     fig, ax = plt.subplots(figsize=(8, 4))
     for m in ["tgcn_flights", "tgcn_identity", "tgcnskip_flights", "tgcnskip_identity"]:
         lab, col, ls = STYLE[m]
+        labeled = False
         for s in SEEDS:
             f = RES / "logs" / "C" / f"{m}_main_s{s}.json"
             if not f.exists():
                 continue
             log = json.loads(f.read_text(encoding="utf-8"))
             h = pd.DataFrame(log["history"])
-            ax.plot(h["epoch"], h["val_mae"], color=col, ls=ls, lw=1.2, alpha=0.8, label=lab if s == 42 else None)
+            ax.plot(h["epoch"], h["val_mae"], color=col, ls=ls, lw=1.2, alpha=0.8, label=None if labeled else lab)
+            labeled = True
             ax.plot(log["best_epoch"], log["best_val_mae"], "o", color=col, ms=4)
     ax.set_xlabel("epocha")
     ax.xaxis.set_major_locator(MaxNLocator(integer=True))

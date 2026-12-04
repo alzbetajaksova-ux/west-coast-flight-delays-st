@@ -5,6 +5,12 @@ cnnlstm_E1,6,7.175,0.027,3
 cnnlstm_E2,1,6.58,0.035,3
 cnnlstm_E2,3,6.873,0.033,3
 cnnlstm_E2,6,7.253,0.071,3
+convlstm_E1,1,6.264,0.069,3
+convlstm_E1,3,6.902,0.05,3
+convlstm_E1,6,7.328,0.114,3
+convlstm_E2,1,6.364,0.063,3
+convlstm_E2,3,6.886,0.031,3
+convlstm_E2,6,7.255,0.039,3
 tgcnskip_flights,1,5.705,0.011,3
 tgcnskip_flights,3,6.535,0.016,3
 tgcnskip_flights,6,6.963,0.017,3

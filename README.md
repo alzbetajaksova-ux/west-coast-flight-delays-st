@@ -119,13 +119,16 @@ edge_index, edge_weight = to_edge_index(A)   # pre PyTorch Geometric Temporal
 
 Hypotézy pre modely (H1–H8) sú v `report/02_priestorova_analyza_a_zavery.md`, časť 2.11.
 
-## Modely TGCN a ConvLSTM + hodnotenie (osoba C) – stav: TGCN hotový, ConvLSTM nezačatý (`X_grid` je hotový, stavia ho `src.grid.build_grid`)
+## Modely TGCN a ConvLSTM + hodnotenie (osoba C) – stav: hotové (TGCN, TGCNSkip, ConvLSTM, ladenie, kapitola 3)
 
-Kapitola: `report/03_tgcn_a_convlstm.md` (formulácia problému, hodnotenie, TGCN, overenie H1–H8).
+Kapitola: `report/03_tgcn_a_convlstm.md` (formulácia problému, hodnotenie, TGCN, ConvLSTM, porovnanie s CNN-LSTM, overenie H1–H8).
 
 ```bash
 python -m src.models.tgcn.train --adj all --split main --seeds 42 43 44          # TGCN (PyG Temporal)
 python -m src.models.tgcn.train --adj all --split main --seeds 42 43 44 --skip   # TGCNSkip (naša úprava)
+python -m src.models.tgcn.tune --workers 4   # ladenie TGCNSkip (12 konfigurácií) -> tables/C/tgcn_tuning.csv
+python -m src.models.convlstm.tune           # ladenie ConvLSTM, 12 × E1/E2 (GPU; po src.grid.build_grid)
+python -m src.models.convlstm.train --tuned --split main Q1 Q2 Q3 Q4   # 30 behov ConvLSTM (GPU)
 python -m src.eval.run_c                     # tabuľky results/tables/C/ (hlavné rozdelenie)
 python -m src.eval.run_c --split folds       # Q1–Q4 spolu
 python -m src.eval.figures_c                 # obrázky results/figures/C/ (C1–C6)
@@ -144,8 +147,13 @@ compare_table(m, by=("horizon", "weather_cat"))          # MAE/RMSE + n + 95 % C
 pairwise_table(m, by=("horizon",))                       # ΔMAE (A − B) + CI, p_boot, Diebold–Mariano
 ```
 
-**Hlavný výsledok (hlavný test, MAE min, h = 1/3/6, 3 seedy):** TGCNSkip `flights` 5,92 / 6,82 / 7,47;
-štandardný TGCN `flights` 6,65 / 7,14 / 7,62; VARX 6,76 / 7,52 / 8,31.
+ConvLSTM je na CPU veľmi pomalý (desiatky sekúnd na dávku); behy išli na GPU v Kaggli cez
+`notebooks/03_convlstm_gpu.ipynb`, ktorý robí presne tieto dva príkazy (postup je v prvej bunke).
+
+**Hlavný výsledok (MAE min, h = 1/3/6, priemer predikcií 3 seedov; hlavný test | foldy Q1–Q4):**
+TGCNSkip `flights` 5,89 / 6,78 / 7,41 | 5,67 / 6,50 / 6,92; ConvLSTM E1 6,35 / 7,05 / 7,51 | 6,16 / 6,80 / 7,22;
+CNN-LSTM E1 (D) 6,43 / 6,86 / 7,39 | 6,31 / 6,68 / 7,10; VARX 6,76 / 7,52 / 8,31 | 6,59 / 7,13 / 7,63.
+E2 (počasie mimo letísk) nepomôže ani ConvLSTM, ani CNN-LSTM (H5 sa nepotvrdila).
 
 ## Mriežka a CNN-LSTM (osoba D) – stav: mriežka hotová, CNN-LSTM vyladený, predikcie pre `main` a foldy Q1–Q4
 
@@ -193,9 +201,9 @@ src/baselines/     persistence, sezónny, sezónny+AR(1), VARX, hodnotenie    (A
 src/analysis/spatial/, src/graph/                                          (B)
 src/eval/          spoločné hodnotenie modelov (compare), tabuľky (run_c), obrázky (figures_c) (C)
 src/models/tgcn/   TGCN + TGCNSkip (PyTorch Geometric Temporal), tréning               (C)
-src/models/convlstm/  ConvLSTM (Keras) – zatiaľ prázdne (mriežka od D je hotová) (C)
+src/models/convlstm/  ConvLSTM (Keras, mriežka od D), tréning a ladenie                  (C)
 src/grid/, src/models/cnn_lstm/                                            (D)
-notebooks/         01_temporal.ipynb (A), 02_spatial.ipynb (B)
+notebooks/         01_temporal.ipynb (A), 02_spatial.ipynb (B), 03_convlstm_gpu.ipynb (C, beh ConvLSTM na Kaggli)
 results/           preds_*.npz (baseline: preds_<model>_<split>; modely: preds_<model>_<variant>_<split>_s<seed>)
                    tables/A|B|C, figures/A|B|C, logs/C (priebeh každého tréningu)
 report/            01_data_a_casova_analyza.md (A), 02_priestorova_analyza_a_zavery.md (B),
