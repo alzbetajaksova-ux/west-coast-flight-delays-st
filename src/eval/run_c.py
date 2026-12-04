@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.config import path
-from src.eval.compare import (average_seeds, cell_mask, compare_table, load, paired_bootstrap, pairwise_table,
+from src.eval.compare import (align, average_seeds, cell_mask, compare_table, load, paired_bootstrap, pairwise_table,
                               tables_dir, weather_at)
 
 BASELINES = ["linear_varx", "seasonal_ar1", "persistence"]
@@ -148,15 +148,15 @@ def hypotheses(models: dict, tg: dict, tag: str, reps) -> None:
     df.round(4).to_csv(T / f"{tag}_H3_ablacia.csv", index=False)
     print(f"\n[{tag}] H3 po počasí:\n", df[["horizon", "weather_cat", "A", "n", "dMAE", "dMAE_lo", "dMAE_hi",
                                               "p_boot"]].round(3).to_string(index=False))
-    ref = models[tg["identity"]]
-    ex = weather_at(ref, "SFO", RAIN)
     rows = []
     for A, B in h3:
-        for h in ref["horizons"]:
+        pa, pb = align(models[A], models[B])          # rovnaké t0 v oboch, inak by sel nesedel
+        ex = weather_at(pb, "SFO", RAIN)
+        for h in pb["horizons"]:
             for apt in ("LAX", "SAN"):
-                sel = cell_mask(ref, horizon=int(h), airport=apt, extra=ex)
+                sel = cell_mask(pb, horizon=int(h), airport=apt, extra=ex)
                 rows.append(dict(A=A, B=B, horizon=int(h), airport=apt,
-                                 **paired_bootstrap(models[A], models[B], sel, reps=reps)))
+                                 **paired_bootstrap(pa, pb, sel, reps=reps)))
     df = pd.DataFrame(rows)
     df.round(4).to_csv(T / f"{tag}_H4_SFO_dazd.csv", index=False)
     print(f"\n[{tag}] H4 (LAX/SAN pri daždi v SFO, záporné = graf pomáha):\n",
