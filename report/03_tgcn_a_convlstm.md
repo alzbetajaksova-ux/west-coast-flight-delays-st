@@ -158,7 +158,7 @@ Letiská sú uzly grafu, hrany určuje matica susednosti A od B (2.1). V každom
 | dávky | B okien = jeden nesúvislý graf s 6B uzlami | štandardný postup v PyG |
 
 Model má **10 139 parametrov** (pre porovnanie: VARX má 3 168 × 18 = 57 024 koeficientov). Jeden beh
-na CPU trvá 5–13 min pri štandardnom TGCN (medián 7 min) a 4–20 min pri TGCNSkip (medián 8,5 min),
+na CPU trvá 5–13 min pri štandardnom TGCN (medián 7 min) a 4–20 min pri TGCNSkip (medián 8,5 min zo všetkých 36 behov),
 najlepšia epocha 6–22 (TGCN), resp. 5–27 (TGCNSkip) (`results/logs/C/`).
 
 **Matice susednosti** (od B, 2.1): `chain` (reťazec zo zadania, 5 hrán), `dist` (Gaussovo jadro, σ =
