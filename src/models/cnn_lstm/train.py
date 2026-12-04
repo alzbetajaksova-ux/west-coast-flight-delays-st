@@ -22,7 +22,7 @@ from src.baselines.evaluate import save_predictions
 from src.data.config import load_config, path
 from src.grid.grid_dataset import GridDataset
 
-DEFAULTS = dict(L=24, depth=2, filters=32, latent=64, units=64, dropout=0.2, lr=1e-3)
+DEFAULTS = dict(L=24, depth=2, filters=32, latent=64, units=64, dropout=0.2, lr=1e-3, loss="huber")
 
 
 class Batches(keras.utils.PyDataset):
@@ -85,9 +85,14 @@ def train_one(variant: str, split: str, seed: int, hp: dict, epochs: int, batch:
         tt = te.t0[:, None] + te.H
         save_predictions(path("results") / f"preds_{name}.npz", te.Y[tt], pred, te.M[tt], te.C[tt], te.t0, te.H)
     best = int(np.argmin(hist["val_mae"]))
+    # chyba na validácii v minútach (model s najlepšou validačnou MAE): bias, medián, podiel nadhodnotení
+    va = parts["val"]
+    vt = va.t0[:, None] + va.H
+    e = (va.inverse_y(model.predict(Batches(va, 256), verbose=0)[..., 0]) - va.Y[vt])[va.M[vt] > 0]
     row = dict(run=name, variant=variant, split=split, seed=seed, **hp, params=model.count_params(),
                epochs=len(hist["val_mae"]), best_epoch=best + 1, train_s=round(secs, 1),
-               train_mae_min=hist["mae"][best] * tr.y_sigma, val_mae_min=hist["val_mae"][best] * tr.y_sigma)
+               train_mae_min=hist["mae"][best] * tr.y_sigma, val_mae_min=hist["val_mae"][best] * tr.y_sigma,
+               val_bias=float(e.mean()), val_median_err=float(np.median(e)), val_over=float((e > 0).mean()))
     print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in row.items()}, flush=True)
     return row
 

@@ -1,0 +1,6 @@
+model,vstup,params,runs,epochs_median,best_epoch_median,train_min_median,hardver
+tgcnskip_flights,graf 6 uzlov × 22 príznakov,12635,15,19.0,11.0,10.11,CPU (8 jadier)
+convlstm_E1,mriežka 17 × 9 × 23,381155,15,12.0,4.0,8.02,GPU T4 (Kaggle)
+convlstm_E2,mriežka 17 × 9 × 32,221635,15,12.0,4.0,6.74,GPU T4 (Kaggle)
+cnnlstm_E1,mriežka 17 × 9 × 23,92178,15,15.0,7.0,4.44,GPU RTX 4050 (notebook)
+cnnlstm_E2,mriežka 17 × 9 × 32,94770,15,12.0,4.0,3.93,GPU RTX 4050 (notebook)
