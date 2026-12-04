@@ -3,9 +3,6 @@
 *Autori kapitoly: osoba B a osoba D. Kapitola nepridáva nové výpočty – spája zistenia analýzy
 (kapitoly 1 a 2) s výsledkami modelov (kapitoly 3 a 4). Každé číslo má odkaz na sekciu, odkiaľ pochádza.*
 
-> **Stav kapitoly (návrh D, 4. 12. 2026):** 5.2–5.6 napísal D z kapitol 3 a 4. Sekciu 5.1 (zistenia
-> analýzy) treba skontrolovať a doplniť **B**, rovnako formuláciu verdiktov H1–H4 v 5.3.
-
 Zadanie kladie dve otázky: **ako počasie ovplyvňuje meškania odletov v priestore a čase** a **ktorý
 model – TGCN, ConvLSTM alebo CNN-LSTM – je najpresnejší pri akom počasí**. Odpovedáme na ne v 5.1
 a 5.2, v 5.3 uzatvárame hypotézy H1–H8 z analýzy (2.11) pre všetky tri modely.
@@ -24,24 +21,32 @@ variant TGCNSkip s maticou `adj_flights`, ConvLSTM a CNN-LSTM variant E1.
    (interakcia F = 5,5, p ≈ 4·10⁻¹⁰): dážď v SFO +14,5 až +21,3 min, hmla v SEA +13,5 min, hmla v LAX
    a SJC bez účinku, PDX takmer necitlivé (2.2, 2.10).
 2. **Počasie pôsobí nepriamo.** Priamy `WeatherDelay` tvorí 1,7 % minút meškania (širší odhad 4,4 %).
-   Zníženie kapacity sa účtuje ako NAS, prenos meškajúcich lietadiel ako LateAircraft (1.3, 2.9).
-3. **V čase sa účinok kumuluje a doznieva.** Po začiatku dažďa meškanie rastie 2–4 h a doznieva
-   ďalšie 3–4 h (1.5). Sezónnosť meškania počasie nevysvetľuje: najhorší mesiac je august takmer
-   bez počasia (12,9 min, 1.4).
-4. **Počasie sa presúva v priestore, meškanie po letovej sieti.** Zrážky postupujú zo severu na juh
-   rýchlosťou ≈ 40–50 km/h a ich dosah je ≈ 500 km (2.6, 2.7). Meškania sa však hýbu spolu hlavne cez
+   Zníženie kapacity sa účtuje ako NAS (pri daždi v SFO 80 % nadbytku minút), prenos meškajúcich
+   lietadiel ako LateAircraft (1.3, 2.9).
+3. **V čase sa účinok kumuluje a doznieva.** Po začiatku silného dažďa meškanie rastie 2–4 h a doznieva
+   ďalšie 3–4 h, pri hmle a slabom daždi odznie za ≈ 3 h (1.5); korelácia s vlastným počasím je
+   najvyššia pri posune 1–4 h, nie pri 0 h (2.5). Sezónnosť meškania počasie nevysvetľuje: najhorší
+   mesiac je august takmer bez počasia (12,9 min, 1.4).
+4. **Počasie sa presúva v priestore, meškanie po letovej sieti.** Počasie je priestorový proces podľa
+   vzdialenosti s dosahom ≈ 500 km (Mantel r = 0,96, panelové Moranovo I s `adj_dist` 0,29); severozápad
+   (SEA, PDX) a Kalifornia sú pre počasie oddelené oblasti (2.3, 2.4, 2.7). Zrážky postupujú zo severu
+   na juh rýchlosťou ≈ 40–50 km/h (2.6). Meškania sa však hýbu spolu hlavne cez
    **spoločný šok celej siete** (36 % rozptylu anomálií, 2.4) a kde sa šíria, šíria sa **po letoch**,
-   nie podľa vzdialenosti: meškajúci prílet sa prenesie do odletu v 63 % prípadov, dážď v SFO zdrží
-   odlety zo SAN o +30 min (2.8, 2.10).
+   nie podľa vzdialenosti: meškajúci prílet sa prenesie do odletu v 63 % prípadov a lietadlo, ktoré
+   odlietalo zo SFO s počasím, odletí zo SAN o +30 min neskôr aj pri Jasne v SAN (2.8, 2.10). V hodinovom
+   priemere sa tento efekt jednotlivých letov rozriedi (r ≤ 0,07, 2.8).
 5. **Priestor a čas sa nedajú oddeliť** (index separability 0,093, CI 0,016–0,148, 2.7).
 
 **Čo k tomu pridali modely (kapitoly 3 a 4):**
 
 * **Lokálnosť sa potvrdila na chybách modelov (H1).** Všetky tri modely aj VARX robia najväčšie chyby
-  pri daždi v SFO a LAX a pri hmle v SEA; hmla v LAX a SJC a počasie v PDX sú „ľahké“ (5.3).
-* **Graf letov pomáha, ale málo a hlavne za Jasna** (H2, H3). Graf `adj_flights` zlepší TGCN oproti
-  modelu bez grafu (A = I) o 0,06–0,13 min, najviac za Jasna (3.6, 3.8). Graf teda prenáša hlavne
-  spoločný šok siete (bod 4), nie lokálny účinok počasia – ten model berie z príznakov samotného letiska.
+  pri daždi v SFO a LAX a pri hmle v SEA (a tiež pri hmle v SAN, zhodne s 2.2); hmla v LAX a SJC
+  a počasie v PDX sú „ľahké“ (5.3).
+* **Graf letov pomáha, ale málo** (H2, H3). Graf `adj_flights` zlepší TGCN oproti modelu bez grafu
+  (A = I) o 0,06–0,13 min (3.6, 3.8). Pri h = 1 je zlepšenie na hodinu najväčšie pri silnom daždi (−0,23)
+  a hmle (−0,14), pri h = 3–6 je preukázateľné už iba za Jasna. Keďže Jasno tvorí ≈ 90 % hodín, väčšina
+  celkového prínosu pochádza z neho: graf prenáša najmä spoločný šok siete (bod 4) a krátkodobo aj časť
+  účinku počasia; lokálny účinok počasia však model berie hlavne z príznakov samotného letiska.
 * **Pohyb počasia v priestore modely nevyužili.** Pomoc LAX a SAN pri daždi v SFO sa nepotvrdila
   (H4, 3.6, 3.8) a počasie z 227 staníc v okolí (E2) nezlepšilo ani jeden mriežkový model (H5, 4.6).
   Pri horizonte do 6 h a okne 24 h model vidí počasie až vtedy, keď dorazí na letisko.
@@ -94,16 +99,18 @@ CNN-LSTM zo 4.3–4.7; v tabuľke sú iba najdôležitejšie čísla. „–“ 
 
 | # | Hypotéza (skrátene) | TGCN | ConvLSTM | CNN-LSTM | Celkovo |
 |---|---|---|---|---|---|
-| H1 | najťažší dážď v SFO, LAX a hmla v SEA; hmla v LAX/SJC a PDX ľahké | **platí** (SFO dážď 9,1–10,9, SEA hmla 10,6 vs. Jasno 4,8–5,5) | **platí** (SFO dážď 10,4–12,5, SEA hmla 10,8) | **platí** (SFO dážď 9,4–12,1, SEA hmla 11,0) | **platí** |
-| H2 | `adj_flights` ≥ `adj_dist`, `adj_chain` | **platí iba pri h = 1** (−0,07) | – | – | čiastočne |
-| H3 | graf vs. A = I: malý rozdiel, prínos hlavne pri počasí | **malý rozdiel platí** (−0,06 až −0,13); prínos je za Jasna, nie pri počasí | – | – | čiastočne |
-| H4 | priestor pomôže LAX, SAN pri daždi v SFO, h = 3–6 | **nepotvrdená** (CI obsahujú 0) | – | – | nepotvrdená |
+| H1 | najťažší dážď v SFO, LAX a hmla v SEA; hmla v LAX/SJC a PDX ľahké | **platí** (SFO dážď 9,1–10,9, SEA hmla 10,6 vs. Jasno 4,8–5,5; hmla v LAX 4,5 = Jasno; navyše ťažká hmla v SAN 8,3 vs. 5,8) | **platí** (SFO dážď 10,4–12,5, SEA hmla 10,8) | **platí** (SFO dážď 9,4–12,1, SEA hmla 11,0) | **platí** |
+| H2 | `adj_flights` ≥ `adj_dist`, `adj_chain` | **platí** (h = 1 lepší o −0,07; h = 3–6 rovnaký, nikde horší; iba hlavný test) | – | – | **platí** |
+| H3 | graf vs. A = I: malý rozdiel, prínos hlavne pri počasí | **malý rozdiel platí** (−0,06 až −0,13); pri h = 1 je prínos na hodinu najväčší pri silnom daždi (−0,23) a hmle (−0,14), pri h = 3–6 preukázateľný iba za Jasna | – | – | čiastočne |
+| H4 | priestor pomôže LAX, SAN pri daždi v SFO, h = 3–6 | **nepotvrdená** (hlavný test: CI obsahujú 0; foldy: LAX s grafom skôr horší +0,24 až +0,26, SAN hranične −0,22 iba pri h = 1) | – | – | nepotvrdená |
 | H5 | E2 zlepší LAX, SAN pri h = 6 | – | **nepotvrdená** (náznak iba na foldoch, −0,10) | **nepotvrdená** (E2 horší, +0,05 až +0,31) | nepotvrdená |
 | H6 | modely so spojeným priestorom a časom ≥ CNN-LSTM | **platí** (lepší alebo rovnaký všade) | **čiastočne** (lepší iba pri h = 1) | – | čiastočne |
 | H7 | zlepšenie oproti VARX malé | **platí** (−0,6 až −0,9) | **platí** (−0,3 až −0,8) | **platí** (−0,3 až −0,9) | **platí** |
 | H8 | o snehu sa nedá urobiť záver | **platí** | **platí** | **platí** | **platí** |
 
-Čísla pri H1 sú MAE (min) na foldoch pri h = 1 (`D_letisko_pocasie.csv`), pri H7 ΔMAE oproti VARX
+Čísla pri H1 sú MAE (min) na foldoch pri h = 1 (`D_letisko_pocasie.csv`), pri H2 ΔMAE na hlavnom
+teste (`C_main_tgcnskip_H2_matice.csv`), pri H3 a H4 ΔMAE graf − A = I na foldoch
+(`C_folds_tgcnskip_H3_ablacia.csv`, `C_folds_tgcnskip_H4_SFO_dazd.csv`), pri H7 ΔMAE oproti VARX
 (min) na hlavnom teste aj foldoch.
 
 **Čo z toho plynie:**
@@ -114,7 +121,8 @@ CNN-LSTM zo 4.3–4.7; v tabuľke sú iba najdôležitejšie čísla. „–“ 
   nepomohli letiskám na juhu pri daždi na severe. Advekcia (2.6) je zreteľná v dátach počasia, ale pri
   horizonte do 6 h ju modely nevyužijú – front zo SFO do LAX ide ≈ 13 h.
 * **Hypotézy o architektúre platia iba čiastočne** (H2, H3, H6): graf letov je správna voľba (H2), ale
-  jeho prínos je malý a nesie spoločný šok siete, nie počasie (H3). Spojenie priestoru a času v jednej
+  jeho prínos je malý a nesie hlavne spoločný šok siete; pri počasí pomôže iba na najkratší horizont
+  (H3). Spojenie priestoru a času v jednej
   bunke (H6) samo nestačí – ConvLSTM je pri h = 3–6 horší ako CNN-LSTM, a štandardný TGCN bez skip
   cesty bol pri h = 1 horší ako oba mriežkové modely (3.12). Rozhoduje, či model vie **oddeliť vlastný
   signál letiska od susedov**.
