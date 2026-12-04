@@ -365,10 +365,10 @@ Nejde o chybu implementácie, ale o dôsledok **stratovej funkcie a tvaru cieľa
   | CNN-LSTM E1 (Huber, D) | −0,55 / −0,85 / −0,92 | 47 / 44 / 44 % | 6,43 → 6,76 / 6,86 → 7,19 / 7,39 → 7,78 |
 
   Medián chyby je blízko nuly a obidva modely nadhodnotia takmer polovicu hodín – okolo mediánu
-  predikujú takmer nestranne. Posun o priemerný bias **MAE vždy zhorší** (o 0,2–0,4 min). Z pohľadu
-  metriky MAE je teda podhodnocovanie správne správanie, nie nedostatok. Posun je tu pre jednoduchosť
-  odhadnutý priamo na teste; korektnejšie by bolo odhadnúť ho na validácii, na závere to však nič
-  nemení – zhoršenie MAE nastane pri akomkoľvek posune smerom k priemeru.
+  predikujú takmer nestranne. MAE je najnižšia pri posune o **medián** chyby (zlepšenie iba 0,02–0,09
+  min); posun o celý priemerný bias ju **zhorší** o 0,2–0,4 min. Z pohľadu metriky MAE je teda
+  podhodnocovanie správne správanie, nie nedostatok. Posun je tu pre jednoduchosť odhadnutý priamo na
+  teste; korektnejšie by bolo odhadnúť ho na validácii, na závere to však nič nemení.
 * Cena je na **vrcholoch**: model, ktorý mieri na medián, systematicky podhodnotí veľké meškania
   (príklad SFO vyššie), čo sa prejaví vyššou RMSE. Ak by úlohou bolo odhadnúť priemerné meškanie
   (napr. súčet meškaní na plánovanie), treba stratu MSE alebo kvantilovú stratu pre vyšší kvantil –
@@ -620,7 +620,8 @@ n. s.), pri strednom/silnom daždi a h = 6 dokonca +0,69 min (CI 0,15; 1,21).
 
 *Pozor pri ConvLSTM:* E1 a E2 majú inú vybranú konfiguráciu (pozn. ¹), takže rozdiel E2 − E1 mieša
 vstup s architektúrou. Čisté porovnanie dáva ladenie pri **rovnakej** (predvolenej) architektúre:
-validačná MAE E1 6,23 vs. E2 6,33 min (1 seed) – E2 je horší aj tam. Pri CNN-LSTM je porovnanie
+validačná MAE E1 6,23 vs. E2 6,33 min – E2 **nie je lepší** ani tam. Ide o jeden seed a rozdiel je
+v rámci rozptylu seedov (validačná MAE ConvLSTM E1 pri seedoch 42–44: 6,23–6,61). Pri CNN-LSTM je porovnanie
 čisté (rovnaká konfigurácia). **H5 sa nepotvrdila** –
 počasie zo staníc v okolí model nevyužije lepšie, než to, čo už vidí na samotných letiskách. Možné
 dôvody: (i) 9 kanálov navyše na riedkej mriežke (86 zo 153 buniek má stanicu) zvyšuje šum viac ako
