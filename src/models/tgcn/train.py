@@ -60,11 +60,13 @@ def predict(model, x: torch.Tensor, batch: int = 256) -> np.ndarray:
     return torch.cat([model(x[i:i + batch]) for i in range(0, len(x), batch)]).numpy()
 
 
-def train_one(adj_name: str, split: str, seed: int, hp: dict, verbose: bool = True, skip: bool = False) -> dict:
+def train_one(adj_name: str, split: str, seed: int, hp: dict, verbose: bool = True, skip: bool = False,
+              save_test: bool = True) -> dict:
+    """save_test=False (ladenie): test sa nepredikuje ani neukladá, log ide do results/logs/C/tuning/."""
     set_seed(seed)
     kw = dict(mode="graph", split=split, normalize_y=True)
-    tr, va, te = (WindowDataset(part=p, **kw) for p in ("train", "val", "test"))
-    T, V, E = _tensors(tr), _tensors(va), _tensors(te)
+    tr, va = (WindowDataset(part=p, **kw) for p in ("train", "val"))
+    T, V = _tensors(tr), _tensors(va)
     H = tr.H
 
     model = TGCNForecaster(n_features=T["x"].shape[-1], adj=load_adj(adj_name), n_horizons=len(H),
@@ -90,12 +92,15 @@ def train_one(adj_name: str, split: str, seed: int, hp: dict, verbose: bool = Tr
         pv = va.inverse_y(predict(model, V["x"]))
         yv, mv = va.inverse_y(V["y"].numpy()), V["m"].numpy() > 0
         val_mae = float(np.abs(pv - yv)[mv].mean())
+        if not np.isfinite(val_mae):
+            raise FloatingPointError(f"{adj_name}/{split}/s{seed}, epocha {ep}: validačná MAE = {val_mae} "
+                                     f"(divergencia – skús menšie lr); hp = {hp}")
         sched.step(val_mae)
         hist.append({"epoch": ep, "train_l1_norm": tot / nb, "val_mae": val_mae})
         if verbose:
             print(f"  [{'skip/' if skip else ''}{adj_name}/{split}/s{seed}] ep {ep:2d} train {tot / nb:.4f}  val MAE {val_mae:.3f}"
                   f"  ({time.time() - t_start:.0f}s)", flush=True)
-        if val_mae < best - 1e-4:
+        if best_state is None or val_mae < best - 1e-4:
             best, best_ep, wait = val_mae, ep, 0
             best_state = {k: v.clone() for k, v in model.state_dict().items()}
         else:
@@ -105,23 +110,33 @@ def train_one(adj_name: str, split: str, seed: int, hp: dict, verbose: bool = Tr
     train_time = time.time() - t_start
     model.load_state_dict(best_state)
 
-    pt = te.inverse_y(predict(model, E["x"]))
-    yt = te.inverse_y(E["y"].numpy())
-    mt = E["m"].numpy()
     mname = "tgcnskip" if skip else "tgcn"
     tag = f"{mname}_{adj_name}_{split}_s{seed}"
-    save_predictions(path("results") / f"preds_{tag}.npz", yt, pt, mt, E["c"], E["t0"], H)
-    test_mae = [float(np.abs(pt - yt)[:, k][mt[:, k] > 0].mean()) for k in range(len(H))]
-
     log = dict(model=mname, adj=adj_name, split=split, seed=seed, hp=hp, n_params=n_params(model),
-               best_epoch=best_ep, best_val_mae=best, test_mae_by_h=dict(zip(map(int, H), test_mae)),
-               train_time_s=round(train_time, 1), epochs_run=len(hist), history=hist)
+               best_epoch=best_ep, best_val_mae=best, train_mae_min=float(hist[best_ep]["train_l1_norm"] * np.mean(tr.y_sigma)),   # v najlepšej epoche, min
+               train_time_s=round(train_time, 1), epochs_run=len(hist))
     logs = path("results") / "logs" / "C"
+    if save_test:
+        te = WindowDataset(part="test", **kw)
+        E = _tensors(te)
+        pt = te.inverse_y(predict(model, E["x"]))
+        yt = te.inverse_y(E["y"].numpy())
+        mt = E["m"].numpy()
+        save_predictions(path("results") / f"preds_{tag}.npz", yt, pt, mt, E["c"], E["t0"], H)
+        test_mae = [float(np.abs(pt - yt)[:, k][mt[:, k] > 0].mean()) for k in range(len(H))]
+        log["test_mae_by_h"] = dict(zip(map(int, H), test_mae))
+        msg = f"test MAE h={H.tolist()}: {[round(v, 3) for v in test_mae]}"
+    else:
+        # rovnaký názov ako stĺpec `run` v tgcn_tuning.csv: <model>_<matica>[_<zmenené hp>]_<split>_s<seed>
+        diff = [f"{k}{hp[k]:g}" for k in DEFAULTS if hp[k] != DEFAULTS[k]]
+        tag = "_".join([mname, adj_name, *diff, split, f"s{seed}"])
+        logs = logs / "tuning"
+        msg = "test sa nečíta (ladenie)"
+    log["history"] = hist
     logs.mkdir(parents=True, exist_ok=True)
     with open(logs / f"{tag}.json", "w", encoding="utf-8") as f:
         json.dump(log, f, indent=1)
-    print(f"{tag}: val {best:.3f} (ep {best_ep}), test MAE h={H.tolist()}: "
-          f"{[round(v, 3) for v in test_mae]}, {n_params(model)} param., {train_time:.0f}s", flush=True)
+    print(f"{tag}: val {best:.3f} (ep {best_ep}), {msg}, {n_params(model)} param., {train_time:.0f}s", flush=True)
     return log
 
 

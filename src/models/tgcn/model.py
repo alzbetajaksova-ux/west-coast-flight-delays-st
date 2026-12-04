@@ -94,9 +94,9 @@ class TGCNForecaster(nn.Module):
             h = torch.cat([h, self.emb.weight[None].expand(B, N, -1)], dim=-1)
         return self.head(h).transpose(1, 2)            # [B, H, N]
 
-    def to(self, *args, **kwargs):                       # cache grafu závisí od zariadenia
-        self._batch_cache.clear()
-        return super().to(*args, **kwargs)
+    def _apply(self, fn, *args, **kwargs):              # to()/cuda()/cpu()/half() idú všetky cez _apply;
+        self._batch_cache.clear()                        # cache grafu závisí od zariadenia
+        return super()._apply(fn, *args, **kwargs)
 
 
 def n_params(model: nn.Module) -> int:
