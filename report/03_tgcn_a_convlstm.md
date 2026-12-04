@@ -158,8 +158,8 @@ Letiská sú uzly grafu, hrany určuje matica susednosti A od B (2.1). V každom
 | dávky | B okien = jeden nesúvislý graf s 6B uzlami | štandardný postup v PyG |
 
 Model má **10 139 parametrov** (pre porovnanie: VARX má 3 168 × 18 = 57 024 koeficientov). Jeden beh
-na CPU trvá 5–13 min pri štandardnom TGCN (medián 7 min) a 4–20 min pri TGCNSkip (medián 8,5 min),
-najlepšia epocha 5–21 (`results/logs/C/`).
+na CPU trvá 5–13 min pri štandardnom TGCN (medián 7 min) a 4–20 min pri TGCNSkip (medián 8,5 min zo všetkých 36 behov),
+najlepšia epocha 6–22 (TGCN), resp. 5–27 (TGCNSkip) (`results/logs/C/`).
 
 **Matice susednosti** (od B, 2.1): `chain` (reťazec zo zadania, 5 hrán), `dist` (Gaussovo jadro, σ =
 501 km; rozpadne sa na {SEA, PDX} a {SFO, SJC, LAX, SAN}), `flights` (počet letov, takmer úplný graf,
@@ -347,8 +347,8 @@ neurónové modely predikujú v priemere o 3–4 min menej, než je skutočnosť
 
 Nejde o chybu implementácie, ale o dôsledok **stratovej funkcie a tvaru cieľa**:
 
-* Cieľ je silne **pravostranne zošikmený**: na teste je priemer 7,9 min, medián 3,9 min, šikmosť 3,7
-  (1.3). Väčšinu hodín je meškanie malé, zriedka extrémne (dážď v SFO: 60–110 min).
+* Cieľ je silne **pravostranne zošikmený**: na hlavnom teste je priemer 7,9 min, medián 3,9 min, šikmosť 3,7
+  (na celom roku 7,3 / 4,2 / 2,7, 1.3). Väčšinu hodín je meškanie malé, zriedka extrémne (dážď v SFO: 60–110 min).
 * TGCN minimalizuje **L1**, ktorej optimom je **podmienený medián**, nie priemer; pri šikmom rozdelení
   je medián pod priemerom, takže priemerná chyba je záporná. CNN-LSTM a ConvLSTM minimalizujú
   **Huberovu stratu** s δ = 1 na normalizovanom cieli, teda ≈ σ<sub>y</sub> = 12,4 min. Pod touto
@@ -408,7 +408,7 @@ a A = I, každý fold 3 seedy, testy 4 štvrťrokov spojené –
 |---|---|---|---|---|
 | Jasno (35 752) | 1 | 6,47 (6,3–6,6) | **5,57** (5,4–5,7) | −0,90 (−0,95; −0,85) |
 | | 6 | 7,47 (7,3–7,7) | **6,74** (6,5–7,0) | −0,74 (−0,84; −0,65) |
-| Dážď slabý (2 634) | 1 | 7,24 (6,8–7,7) | **6,18** (5,8–6,6) | −1,06 (−1,32; −0,83) |
+| Dážď slabý (2 634) | 1 | 7,24 (6,8–7,7) | **6,17** (5,8–6,6) | −1,06 (−1,32; −0,83) |
 | | 6 | 8,47 (7,8–9,1) | **7,74** (7,1–8,4) | −0,73 (−0,95; −0,50) |
 | Dážď stredný/silný (301) | 1 | 9,02 (8,0–10,2) | 8,46 (7,4–9,7) | −0,56 (−1,33; 0,14) |
 | | 6 | 12,11 (9,9–15,0) | 12,42 (10,1–15,3) | +0,31 (−0,58; 1,15) |
@@ -514,7 +514,7 @@ Výsledok ladenia (validačná MAE, min; výber):
 * ConvLSTM je na hyperparametre **citlivejší ako TGCN** (rozpätie ≈ 0,5 min vs. 0,23 min) a nie je
   jasný trend: menší model (16 filtrov, 3 × 3, 41 tis. parametrov) je takmer rovnako dobrý ako
   predvolený s 381 tis.
-* **Rýchle preučenie:** najlepšia epocha je väčšinou 3.–4. (TGCNSkip 10.–14.), potom validačná MAE
+* **Rýchle preučenie:** najlepšia epocha je väčšinou 3.–4. (TGCNSkip `flights` medián 11.), potom validačná MAE
   rastie a skoré zastavenie skončí po 11–12 epochách. Pri seede 43 (hlavné rozdelenie aj Q4 – majú ten
   istý tréning) bola najlepšia už 1. epocha. Pri ≈ 5 800 tréningových oknách a stovkách tisíc
   parametrov je to očakávané; CNN-LSTM od D sa správa podobne (najlepšia epocha 4–7).
@@ -583,10 +583,10 @@ vychádzajú rovnaké znamienka, iba so širšími intervalmi (ConvLSTM − TGCN
 |---|---|---|---|---|---|
 | Jasno (35 752) | 1 | 6,47 (6,3–6,6) | **5,57 (5,4–5,7)** | 6,04 (5,9–6,2) | 6,18 (6,0–6,3) |
 |  | 6 | 7,47 (7,3–7,7) | **6,74 (6,5–7,0)** | 7,05 (6,9–7,3) | 6,92 (6,7–7,1) |
-| Dážď slabý (2 634) | 1 | 7,24 (6,8–7,7) | **6,18 (5,8–6,6)** | 6,83 (6,5–7,3) | 6,89 (6,5–7,3) |
+| Dážď slabý (2 634) | 1 | 7,24 (6,8–7,7) | **6,17 (5,8–6,6)** | 6,83 (6,5–7,3) | 6,89 (6,5–7,3) |
 |  | 6 | 8,47 (7,8–9,1) | **7,74 (7,1–8,4)** | 7,98 (7,4–8,6) | 7,90 (7,3–8,6) |
 | Dážď stredný/silný (301) | 1 | 9,02 (8,0–10,2) | **8,46 (7,4–9,7)** | 9,42 (8,1–10,9) | 9,54 (8,1–11,1) |
-|  | 6 | **12,11 (9,9–15,0)** | 12,43 (10,1–15,3) | 12,12 (9,7–15,2) | 12,51 (10,1–15,5) |
+|  | 6 | **12,11 (9,9–15,0)** | 12,42 (10,1–15,3) | 12,12 (9,7–15,2) | 12,51 (10,1–15,5) |
 | Hmla (1 657) | 1 | 7,45 (6,4–8,7) | **6,44 (5,4–8,0)** | 6,99 (6,0–8,5) | 7,33 (6,2–8,8) |
 |  | 6 | 8,89 (7,5–10,8) | **8,41 (6,9–10,4)** | 8,51 (7,1–10,5) | 8,60 (7,1–10,5) |
 | Sneh (61) | 1 | **8,85 (6,9–11,2)** | 9,20 (7,0–11,8) | 9,54 (7,6–11,7) | 10,49 (7,7–13,5) |
@@ -630,7 +630,7 @@ samotnom letisku, takže E2 prináša najmä informáciu o počasí, ktoré leti
 že ide o vlastnosť dát, nie modelu. Ide o obdobu výsledku A = I pri štandardnom TGCN (3.4): viac
 priestorovej informácie bez vhodného spôsobu, ako ju oddeliť od vlastného signálu letiska, nepomôže.
 
-**Čas tréningu** (orientačne, rôzny hardvér): TGCNSkip ≈ 8,5 min/beh na CPU (medián, 8 jadier, ≈ 22 epoch),
+**Čas tréningu** (orientačne, rôzny hardvér): TGCNSkip `flights` ≈ 10 min/beh na CPU (medián 15 finálnych behov, 8 jadier, 19 epoch),
 ConvLSTM ≈ 8 min/beh na GPU T4 (12 epoch; na našom CPU trvala jedna dávka desiatky sekúnd, teda
 rádovo hodiny na beh), CNN-LSTM ≈ 4–5 min/beh na notebookovom GPU RTX 4050 (D, `cnnlstm_runs.csv`).
 Časy z ladenia (paralelné behy) sa nepoužívajú.
