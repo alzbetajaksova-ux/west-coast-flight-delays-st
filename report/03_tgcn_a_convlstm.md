@@ -276,7 +276,7 @@ TGCNSkip, ensemble 3 seedov)
 
 | # | Hypotéza (2.11) | Výsledok | Verdikt |
 |---|---|---|---|
-| H2 | `flights` ≥ `dist`, `chain` | h = 1: `flights` lepší o −0,07 min oproti `dist` (CI −0,11; −0,02) aj `chain` (−0,07; p<sub>DM</sub> ≈ 0,02). h = 3, 6: matice nerozlíšiteľné | **platí, ale iba pri h = 1** |
+| H2 | `flights` ≥ `dist`, `chain` | h = 1: `flights` lepší o −0,07 min oproti `dist` (CI −0,11; −0,02) aj `chain` (−0,07; p<sub>DM</sub> ≈ 0,02). h = 3, 6: matice nerozlíšiteľné, `flights` nikde nie je horší | **platí** (pri h = 1 lepší, pri h = 3–6 rovnaký) |
 | H3 | graf vs. A = I: malý celkový rozdiel, prínos hlavne pri počasí | celkovo graf pomáha pri h = 1 (−0,13; CI −0,19; −0,08) a h = 3 (−0,11), pri h = 6 nie (p = 0,45). Prínos je **za Jasna** (−0,21 min, p < 0,001) a pri hmle h = 1 (−0,21); pri daždi nevýznamný | **malý rozdiel platí; „hlavne pri počasí“ neplatí** |
 | H4 | priestor pomôže LAX, SAN pri daždi v SFO, h = 3–6 | ΔMAE −0,24 až +0,31 min, všetky CI obsahujú 0 (74–89 hodín) | **nepotvrdená** |
 | H7 | malé zlepšenie oproti VARX | −0,73 až −0,87 min (≈ 10–13 %) | **platí** |
@@ -399,6 +399,8 @@ a A = I, každý fold 3 seedy, testy 4 štvrťrokov spojené –
   Na hlavnom teste bol rozdiel pri h = 6 nevýznamný; so 6× viac hodinami je malý, ale preukázateľný.
   Prínos grafu je za Jasna (−0,06 až −0,11, p < 0,001), pri hmle h = 1 (−0,14; CI −0,23; −0,05)
   a pri silnom daždi h = 1 (−0,23; CI −0,43; −0,02) – pri ostatných kombináciách intervaly obsahujú 0.
+  Na hodinu je teda prínos grafu pri h = 1 najväčší pri silnom daždi a hmle, pri h = 3–6 je
+  preukázateľný už iba za Jasna (`C_folds_tgcnskip_H3_ablacia.csv`).
 * **H4 sa nepotvrdila ani tu:** LAX pri daždi v SFO graf nepomôže (+0,24; p = 0,07), SAN mierne
   pomôže iba pri h = 1 (−0,22; CI −0,45; 0,01) – hranične, 243 hodín.
 
