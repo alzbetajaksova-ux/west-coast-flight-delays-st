@@ -58,7 +58,6 @@ src/evaluation/run.py       hodnotenie a porovnanie všetkých modelov, obrázky
 
 notebooks/                  01_analyza, 02_modely (prehľad), convlstm_gpu (tréning ConvLSTM na Kaggli)
 results/preds/              predikcie všetkých modelov na teste (preds_<model>_<split>[_s<seed>].npz)
-results/logs/               logy tréningu TGCN
 results/tables/analyza/     tabuľky analýzy (A*, B*, key_numbers_*.json)
 results/tables/modely/      tabuľky modelov (C*, D*, baseline_*, ladenie *_tuning.csv, behy *_runs.csv)
 results/figures/            obrázky na obhajobu (analyza/, modely/)
