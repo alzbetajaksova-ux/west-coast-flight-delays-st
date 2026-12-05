@@ -6,26 +6,19 @@ Predpoklad: predikcie v results/ (TGCN behy + baseline od A) a tabuľky z `pytho
 (hlavné rozdelenie aj --split folds). Štýl grafov a farby kategórií sú prevzaté od A
 (src/analysis/temporal/common.py), aby kapitoly vyzerali jednotne.
 
-  C1_mae_podla_horizontu.png   MAE vs. horizont – hlavný test a 4 foldy, s 95 % CI
   C2_oversmoothing.png         váha vlastného uzla v GCN, prínos grafu (vs. A = I), prínos skip cesty
-  C3_mae_podla_pocasia.png     MAE podľa počasia (foldy, h = 1 a 6), s n a 95 % CI
-  C4_mae_podla_letisk.png      MAE podľa letiska (hlavný test, h = 1 a 6)
   C5_priklad_sfo.png           skutočné vs. predikované meškanie v SFO počas dažďa (h = 1 a h = 3,
                                TGCN, TGCNSkip, ConvLSTM, CNN-LSTM, VARX)
-  C6_priebeh_treningu.png      validačná MAE po epochách
 """
 from __future__ import annotations
 
-import json
-
 import matplotlib.dates as mdates
 import numpy as np
-from matplotlib.ticker import MaxNLocator
 import pandas as pd
 
 from src.analysis.temporal.common import CAT_COLORS, CATS, NODES, plt  # nastaví aj rcParams od A
 from src.data.config import path
-from src.eval.compare import average_seeds, cell_mask, figures_dir, load, pairwise_table, tables_dir
+from src.eval.compare import average_seeds, figures_dir, load, pairwise_table, tables_dir
 from src.graph.adjacency import load_adj
 
 RES, TAB, FIG = path("results"), tables_dir(), figures_dir()
@@ -33,7 +26,7 @@ SEEDS = (42, 43, 44)
 FOLDS = ["Q1", "Q2", "Q3", "Q4"]
 ADJS = ["flights", "dist", "chain"]
 
-STYLE = {  # farby baseline ako v A5_baseline.png
+STYLE = {  # popis, farba a štýl čiary každého modelu
     "persistence": ("persistence", "#9aa5b1", "-"),
     "seasonal_ar1": ("sezónny + AR(1)", "#2e8b57", "-"),
     "linear_varx": ("lineárny VARX", "#1f5fa8", "-"),
@@ -63,33 +56,7 @@ def preds(model: str, split: str) -> dict:
     return average_seeds([load([RES / f"preds_{model}_{p}_s{s}.npz" for p in parts]) for s in SEEDS])
 
 
-def errbar(ax, x, df, **kw):
-    y = df["MAE"].to_numpy()
-    ax.errorbar(x, y, yerr=[y - df["MAE_lo"].to_numpy(), df["MAE_hi"].to_numpy() - y], capsize=3, **kw)
-
-
 # ---------------------------------------------------------------------------
-def fig_horizon() -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.3), sharey=True)
-    for ax, split, models, title in [
-        (axes[0], "main", ["persistence", "seasonal_ar1", "linear_varx", "tgcn_flights", "tgcn_identity",
-                           "tgcnskip_flights"], "Hlavný test (nov–dec), 3 seedy"),
-        (axes[1], "folds", ["persistence", "seasonal_ar1", "linear_varx", "tgcnskip_identity",
-                            "tgcnskip_flights"], "4 štvrťročné foldy spolu, 3 seedy")]:
-        df = pd.read_csv(TAB / f"C_{split}_by_horizon.csv")
-        for i, m in enumerate(models):
-            d = df[df.model == m].sort_values("horizon")
-            lab, col, ls = STYLE[m]
-            errbar(ax, d["horizon"] + (i - len(models) / 2) * 0.06, d, color=col, ls=ls, marker="o", label=lab)
-        ax.set_xticks([1, 3, 6])
-        ax.set_xlabel("horizont h (hodiny)")
-        ax.set_title(title)
-    axes[0].set_ylabel("MAE (min, 95 % CI)")
-    axes[0].legend(loc="upper left", fontsize=9)
-    axes[1].legend(loc="upper left", fontsize=9)
-    save(fig, "C1_mae_podla_horizontu")
-
-
 def fig_oversmoothing() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.4), gridspec_kw={"width_ratios": [1, 1.25, 1.25]})
 
@@ -148,48 +115,8 @@ def _delta_bars(ax, df, key) -> None:
     ax.legend(fontsize=8, ncol=2)
 
 
-def fig_weather() -> None:
-    df = pd.read_csv(TAB / "C_folds_by_weather.csv")
-    models = ["persistence", "seasonal_ar1", "linear_varx", "tgcnskip_identity", "tgcnskip_flights"]
-    fig, axes = plt.subplots(1, 2, figsize=(15, 4.6), sharey=True)
-    for ax, h in zip(axes, (1, 6)):
-        x = np.arange(len(CATS))
-        wdt = 0.8 / len(models)
-        for i, m in enumerate(models):
-            d = df[(df.model == m) & (df.horizon == h)].set_index("weather_cat").reindex(CATS)
-            y = d["MAE"].to_numpy()
-            lab, col, _ = STYLE[m]
-            ax.bar(x + (i - (len(models) - 1) / 2) * wdt, y, wdt, color=col, label=lab,
-                   yerr=[y - d["MAE_lo"].to_numpy(), d["MAE_hi"].to_numpy() - y], capsize=2)
-        n = df[(df.model == models[0]) & (df.horizon == h)].set_index("weather_cat").reindex(CATS)["n"]
-        ax.set_xticks(x, [f"{c}\n(n={int(k)})" for c, k in zip(CATS, n)])
-        ax.set_title(f"MAE podľa počasia, h = {h} (4 foldy spolu)")
-    axes[0].set_ylabel("MAE (min, 95 % CI)")
-    axes[0].legend(fontsize=9, loc="upper left")
-    fig.text(0.5, -0.02, "Sneh: iba v teste foldu Q1, tréning Q1 neobsahuje ani hodinu snehu",
-             ha="center", fontsize=9, color="#555")
-    save(fig, "C3_mae_podla_pocasia")
 
 
-def fig_airports() -> None:
-    df = pd.read_csv(TAB / "C_main_by_airport.csv")
-    models = ["linear_varx", "tgcn_flights", "tgcn_identity", "tgcnskip_flights"]
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.2), sharey=True)
-    for ax, h in zip(axes, (1, 6)):
-        x = np.arange(6)
-        wdt = 0.8 / len(models)
-        for i, m in enumerate(models):
-            d = df[(df.model == m) & (df.horizon == h)].set_index("airport").reindex(NODES)
-            y = d["MAE"].to_numpy()
-            lab, col, _ = STYLE[m]
-            ax.bar(x + (i - (len(models) - 1) / 2) * wdt, y, wdt, color=col, label=lab,
-                   hatch="//" if m.startswith("tgcn_") else None, edgecolor="white",
-                   yerr=[y - d["MAE_lo"].to_numpy(), d["MAE_hi"].to_numpy() - y], capsize=2)
-        ax.set_xticks(x, NODES)
-        ax.set_title(f"MAE podľa letiska, h = {h} (hlavný test)")
-    axes[0].set_ylabel("MAE (min, 95 % CI)")
-    axes[0].legend(fontsize=9, ncol=2, loc="upper left")
-    save(fig, "C4_mae_podla_letisk")
 
 
 def fig_example() -> None:
@@ -237,31 +164,11 @@ def fig_example() -> None:
     save(fig, "C5_priklad_sfo")
 
 
-def fig_training() -> None:
-    fig, ax = plt.subplots(figsize=(8, 4))
-    for m in ["tgcn_flights", "tgcn_identity", "tgcnskip_flights", "tgcnskip_identity"]:
-        lab, col, ls = STYLE[m]
-        labeled = False
-        for s in SEEDS:
-            f = RES / "logs" / "C" / f"{m}_main_s{s}.json"
-            if not f.exists():
-                continue
-            log = json.loads(f.read_text(encoding="utf-8"))
-            h = pd.DataFrame(log["history"])
-            ax.plot(h["epoch"], h["val_mae"], color=col, ls=ls, lw=1.2, alpha=0.8, label=None if labeled else lab)
-            labeled = True
-            ax.plot(log["best_epoch"], log["best_val_mae"], "o", color=col, ms=4)
-    ax.set_xlabel("epocha")
-    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-    ax.set_ylabel("validačná MAE (min, sep–okt)")
-    ax.set_title("Priebeh tréningu (3 seedy, bod = najlepšia epocha)")
-    ax.legend(fontsize=9)
-    save(fig, "C6_priebeh_treningu")
 
 
 def main() -> None:
-    for f in (fig_horizon, fig_oversmoothing, fig_weather, fig_airports, fig_example, fig_training):
-        f()
+    fig_oversmoothing()
+    fig_example()
 
 
 if __name__ == "__main__":

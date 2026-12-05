@@ -1,4 +1,4 @@
-"""Porovnanie troch modelov (TGCNSkip, ConvLSTM, CNN-LSTM) a baseline – krok 7, kapitola 4.
+"""Porovnanie troch modelov (TGCNSkip, ConvLSTM, CNN-LSTM) a baseline.
 
     py -m src.models.cnn_lstm.compare
 
@@ -10,7 +10,6 @@ intervalov a testov. MAE jednotlivých seedov je iba stabilita tréningu (MAE_se
 Výstup do results/tables/D/ („main“ = hlavný test, „folds“ = spojené testy Q1–Q4):
   D_porovnanie.csv          MAE a RMSE s 95 % CI, bias, stabilita cez seedy – po horizontoch
   D_porovnanie_pocasie.csv  to isté po horizontoch × kategóriách počasia (+ počet hodín n)
-  D_porovnanie_letiska.csv  to isté po horizontoch × letiskách
   D_rozdiely.csv            ΔMAE = A − B s 95 % blokovým bootstrapom a Diebold–Mariano,
                             po horizontoch aj po horizontoch × počasí (záporné = A je lepší)
   D_modely.csv              vstup, počet parametrov, epochy a čas tréningu finálnych behov
@@ -89,14 +88,13 @@ def model_info() -> pd.DataFrame:
 def main() -> None:
     out = path("results") / "tables" / "D"
     out.mkdir(parents=True, exist_ok=True)
-    tables = {k: [] for k in ("horizon", "weather_cat", "airport", "diff", "h1", "h5")}
+    tables = {k: [] for k in ("horizon", "weather_cat", "diff", "h1", "h5")}
     for ev in EVALS:
         models, seeds = load_models(ev)
         print(ev, "modely:", list(models))
         st = seeds.groupby(["model", "horizon"])["MAE"].agg(MAE_seed_mean="mean", MAE_seed_sd="std",
                                                             seeds="count").reset_index()
-        for key, by in (("horizon", ("horizon",)), ("weather_cat", ("horizon", "weather_cat")),
-                        ("airport", ("horizon", "airport"))):
+        for key, by in (("horizon", ("horizon",)), ("weather_cat", ("horizon", "weather_cat"))):
             t = compare_table(models, by=by)
             if key == "horizon":
                 t = t.merge(st, on=["model", "horizon"], how="left")
@@ -111,7 +109,7 @@ def main() -> None:
 
     first = lambda df: df[["eval"] + [c for c in df.columns if c != "eval"]]  # noqa: E731
     files = {"horizon": "D_porovnanie.csv", "weather_cat": "D_porovnanie_pocasie.csv",
-             "airport": "D_porovnanie_letiska.csv", "diff": "D_rozdiely.csv",
+             "diff": "D_rozdiely.csv",
              "h1": "D_letisko_pocasie.csv", "h5": "D_rozdiely_letiska.csv"}
     for key, file in files.items():
         first(pd.concat(tables[key], ignore_index=True)).round(4).to_csv(out / file, index=False)

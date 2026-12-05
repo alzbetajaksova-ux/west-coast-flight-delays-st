@@ -17,14 +17,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from src.analysis.spatial.common import CATS, NODES, key, path, plt, save_fig, save_tab
+from src.analysis.spatial.common import CATS, NODES, key, path, save_tab
 from src.analysis.spatial.propagation import _cat_at, _weather_lookup, rotations
 
 CAUSES = ["CarrierDelay", "WeatherDelay", "NASDelay", "SecurityDelay", "LateAircraftDelay"]
 CAUSE_SK = {"CarrierDelay": "dopravca", "WeatherDelay": "počasie (priame)", "NASDelay": "NAS (prevádzka)",
             "SecurityDelay": "bezpečnosť", "LateAircraftDelay": "meškajúce lietadlo"}
-CAUSE_COL = {"CarrierDelay": "#7f8c8d", "WeatherDelay": "#2471a3", "NASDelay": "#e67e22",
-             "SecurityDelay": "#c39bd3", "LateAircraftDelay": "#c0392b"}
 
 
 def _load() -> pd.DataFrame:
@@ -72,10 +70,6 @@ def b9ab(f: pd.DataFrame, wl: pd.Series) -> dict:
     for name, g, side in [("B9a_odlety", dep, "Origin"), ("B9b_prilety", arr, "Dest")]:
         g = g[g["cat"].notna()]
         pf = _per_flight(g, side)
-        shares = pf[CAUSES].div(pf["spolu"], axis=0)
-        tab = pf.join(shares.add_prefix("podiel ")).reset_index()
-        tab["kategória"] = tab["cat"].astype(int).map(dict(enumerate(CATS)))
-        save_tab(tab.drop(columns="cat").rename(columns={side: "letisko"}), f"{name}_priciny_podla_pocasia")
         ex = save_tab(_excess(pf, side), f"{name}_nadbytok_podla_priciny")
         res[name] = ex
         key(name, {f"{r['letisko']}|{r['kategória']}": {"nadbytok": round(r["nadbytok (min/let)"], 2),
@@ -127,55 +121,11 @@ def b9c_broad_share(f: pd.DataFrame, wl: pd.Series) -> pd.DataFrame:
     return t
 
 
-def plot(res: dict, broad: pd.DataFrame) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(21, 6.5), gridspec_kw={"width_ratios": [1.25, 1.25, 1]})
-    for ax, (name, title) in zip(axes[:2], [("B9a_odlety", "ODLETY: počasie na letisku odletu"),
-                                            ("B9b_prilety", "PRÍLETY: počasie na letisku príletu")]):
-        ex = res[name]
-        ex = ex[ex["letov"] >= 100].copy()
-        lbl = [f"{a} {c.replace('Dážď stredný/silný', 'dážď silný').replace('Dážď slabý', 'dážď slabý')}"
-               for a, c in zip(ex["letisko"], ex["kategória"])]
-        y = np.arange(len(ex))
-        left_pos, left_neg = np.zeros(len(ex)), np.zeros(len(ex))
-        for ca in CAUSES:
-            v = ex[f"Δ {CAUSE_SK[ca]}"].to_numpy()
-            pos = np.where(v > 0, v, 0)
-            neg = np.where(v < 0, v, 0)
-            ax.barh(y, pos, left=left_pos, color=CAUSE_COL[ca], label=CAUSE_SK[ca])
-            ax.barh(y, neg, left=left_neg, color=CAUSE_COL[ca])
-            left_pos += pos
-            left_neg += neg
-        ax.scatter(ex["nadbytok (min/let)"], y, color="black", zorder=3, s=15, label="nadbytok spolu")
-        ax.set_yticks(y, lbl, fontsize=8)
-        ax.invert_yaxis()
-        ax.axvline(0, color="black", lw=0.8)
-        ax.set(xlabel="nadbytok minút meškania na let oproti Jasnu na tom istom letisku",
-               title=f"{title}\n(rozklad nadbytku podľa príčiny, ≥ 100 letov)")
-        ax.legend(fontsize=8, loc="lower right")
-
-    ax = axes[2]
-    b = broad.set_index("letisko")
-    parts = [("WeatherDelay (priame)", "#2471a3"), ("+ nadbytok NAS pri počasí (odlet/cieľ)", "#e67e22"),
-             ("+ nadbytok LateAircraft z lietadiel z počasia", "#c0392b")]
-    bottom = np.zeros(len(b))
-    for col, c in parts:
-        v = 100 * b[col].to_numpy()
-        ax.bar(b.index, v, bottom=bottom, color=c, label=col)
-        bottom += v
-    for i, v in enumerate(bottom):
-        ax.text(i, v + 0.2, f"{v:.1f} %", ha="center", fontsize=9)
-    ax.set(ylabel="% všetkých minút meškania odletov",
-           title="Koľko meškania súvisí s počasím?\npriamy WeatherDelay vs. širší odhad")
-    ax.legend(fontsize=8)
-    save_fig(fig, "B9_priciny_meskania")
-
-
 def run() -> None:
     f = _load()
     wl = _weather_lookup()
-    print("B9a/b …"); res = b9ab(f, wl)
-    print("B9c …"); broad = b9c_broad_share(f, wl)
-    plot(res, broad)
+    print("B9a/b …"); b9ab(f, wl)
+    print("B9c …"); b9c_broad_share(f, wl)
 
 
 if __name__ == "__main__":

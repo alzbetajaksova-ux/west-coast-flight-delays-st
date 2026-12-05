@@ -8,7 +8,7 @@ Model s viacerými behmi (preds_tgcn_<adj>_<split>_s<seed>.npz) sa hodnotí dvak
   * predikcia spriemerovaná cez seedy (ensemble) – tá ide do párových testov (DM, bootstrap).
 
 Výstup do results/tables/C/:
-  C_<split>_by_horizon.csv, C_<split>_by_weather.csv, C_<split>_by_airport.csv   metriky + n + 95 % CI
+  C_<split>_by_horizon.csv, C_<split>_by_weather.csv   metriky + n + 95 % CI
   C_<split>_seeds.csv                                                          MAE po seedoch (priemer ± sd)
   C_<split>_<rodina>_H2_matice.csv   flights vs. dist / chain                   (hypotéza H2 od B)
   C_<split>_<rodina>_H3_ablacia.csv  graf vs. A = I po počasí                    (H3)
@@ -101,8 +101,7 @@ def main() -> None:
         sd.groupby(["model", "horizon"])["MAE"].agg(["mean", "std", "count"]).round(3).to_csv(T / f"{tag}_seeds.csv")
     print(f"modely: {list(models)}  (seedy: { {k: sorted(v) for k, v in runs.items()} })")
 
-    for by, fn in [(("horizon",), "by_horizon"), (("horizon", "weather_cat"), "by_weather"),
-                   (("horizon", "airport"), "by_airport")]:
+    for by, fn in [(("horizon",), "by_horizon"), (("horizon", "weather_cat"), "by_weather")]:
         df = compare_table(models, by=by, reps=a.reps)
         df.round(3).to_csv(T / f"{tag}_{fn}.csv", index=False)
         if fn == "by_horizon":

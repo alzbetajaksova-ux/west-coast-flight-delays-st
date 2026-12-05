@@ -5,15 +5,15 @@ B1  účinok počasia podľa letiska: rozdiel anomálie meškania oproti Jasnu n
 B2  mapa letísk: meškanie, počasie, letová sieť, regionálne stanice
 B3  korelácie počasia a meškaní medzi dvojicami letísk vs. vzdialenosť; Mantelov test
     korelačných matíc proti adj_dist / adj_flights / adj_chain (presne cez 720 permutácií)
-B4  Moranovo I na grafe letísk (prednáška 04): I_t pre každú hodinu, presné permutačné
-    p-hodnoty, priemer s blokovým bootstrapom, lokálne I_i, rozdiel pri počasí a bez neho
+B4  Moranovo I na grafe letísk (prednáška 04): I_t pre každú hodinu s presnými permutačnými
+    p-hodnotami a panelové I so spoločným šokom aj bez neho
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-from src.analysis.spatial.common import (ADJ_NAMES, AP_COLORS, CATS, CAT_COLORS, NODES, PAIRS, PERMS, distance_km,
+from src.analysis.spatial.common import (ADJ_NAMES, CATS, CAT_COLORS, NODES, PAIRS, PERMS, distance_km,
                                          key, load_adj, mantel, panel, path, plt, row_standardize, save_fig,
                                          save_tab, seasonal_anomaly, station_coords, wide)
 
@@ -326,80 +326,13 @@ def moran_panel(X: np.ndarray, W: np.ndarray, remove_common: bool) -> tuple[floa
     return float(I0), float((Ip >= I0 - 1e-12).mean())
 
 
-def local_moran(X: np.ndarray, W: np.ndarray) -> np.ndarray:
-    """Lokálne Moranovo I_i = z_i / m2 · (Wz)_i, m2 = (1/n) Σ z_i² (prednáška 04) pre každý riadok [T, n]."""
-    W = row_standardize(W)
-    z = X - X.mean(1, keepdims=True)
-    m2 = (z ** 2).mean(1, keepdims=True)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        return np.where(m2 > 1e-12, z / m2 * (z @ W.T), np.nan)
-
-
-QUADRANTS = ["high–high", "low–low", "high–low", "low–high"]
-
-
-def local_min_p(W: np.ndarray) -> np.ndarray:
-    """Najmenšie dosiahnuteľné obojstranné p lokálneho testu pre každý uzol pri spojitých dátach:
-    extrémnu hodnotu (Wz)_i dáva k = Π (počet susedov s rovnakou váhou)! permutácií, p_min = 2k / 5!."""
-    from math import factorial
-    W = row_standardize(W)
-    n = len(W)
-    out = []
-    for i in range(n):
-        w = np.round(np.delete(W[i], i), 10)
-        _, c = np.unique(w, return_counts=True)
-        out.append(min(1.0, 2 * np.prod([factorial(k) for k in c]) / factorial(n - 1)))
-    return np.array(out)
-
-
-def local_moran_test(X: np.ndarray, W: np.ndarray):
-    """Lokálne Moranovo I_i s lokálnym (podmieneným) permutačným testom.
-
-    Pre uzol i ostáva z_i na mieste a hodnoty ostatných 5 uzlov sa permutujú (presne 5! = 120).
-    m2 sa pri permutácii nemení, takže stačí porovnať (Wz)_i. p je obojstranné:
-    2 · min(podiel ≥ pozorované, podiel ≤ pozorované). Kvadrant podľa znamienok z_i a (Wz)_i.
-    Vracia I [T, n], p [T, n], kvadrant [T, n] (0 HH, 1 LL, 2 HL, 3 LH, −1 neplatné)."""
-    import itertools
-    W = row_standardize(W)
-    T, n = X.shape
-    z = X - X.mean(1, keepdims=True)
-    m2 = (z ** 2).mean(1)
-    ok = np.isfinite(m2) & (m2 > 1e-12)
-    lag = z @ W.T
-    with np.errstate(invalid="ignore", divide="ignore"):
-        I = np.where(ok[:, None], z / m2[:, None] * lag, np.nan)
-    P = np.array(list(itertools.permutations(range(n - 1))))           # [120, 5]
-    pv = np.full((T, n), np.nan)
-    for i in range(n):
-        others = [j for j in range(n) if j != i]
-        zo = z[ok][:, others][:, P]                                      # [t, 120, 5]
-        lp = zo @ W[i, others]                                           # [t, 120]
-        obs = lag[ok, i][:, None]
-        up = (lp >= obs - 1e-12).mean(1)
-        lo = (lp <= obs + 1e-12).mean(1)
-        # pri z_i = 0 je I_i = 0 bez ohľadu na susedov -> p = 1
-        pi = np.minimum(1.0, 2 * np.minimum(up, lo))
-        pi[np.abs(z[ok, i]) < 1e-12] = 1.0
-        pv[ok, i] = pi
-    q = np.full((T, n), -1)
-    hi_z, hi_l = z > 0, lag > 0
-    q[hi_z & hi_l] = 0
-    q[~hi_z & ~hi_l] = 1
-    q[hi_z & ~hi_l] = 2
-    q[~hi_z & hi_l] = 3
-    q[~ok] = -1
-    return I, pv, q
-
-
 def b4_moran(p: pd.DataFrame) -> None:
     n = len(NODES)
     EI = -1 / (n - 1)
     valid = wide(p, "valid").to_numpy(bool)
     allv = valid.all(1)
     day = wide(p, "day").iloc[:, 0].to_numpy()
-    month = wide(p, "month").iloc[:, 0].to_numpy()
     cat = wide(p, "cat").to_numpy()
-    any_weather = (cat > 0).any(1)
 
     variables = {
         "meškanie y": np.where(allv[:, None], wide(p, "y").to_numpy(float), np.nan),
@@ -408,13 +341,12 @@ def b4_moran(p: pd.DataFrame) -> None:
         "závažnosť počasia": wide(p, "severity").to_numpy(float),
     }
 
-    rows, per_hour = [], {}
+    rows = []
     for vname, X in variables.items():
         minp = min_p_hourly(X)
         for a in ADJ_NAMES:
             W = load_adj(a)
             I, pv = moran_hourly(X, W)
-            per_hour[(vname, a)] = (I, pv)
             m, lo, hi = block_ci(I, day)
             ok = np.isfinite(I)
             rows.append({"premenná": vname, "matica": f"adj_{a}", "hodín": int(ok.sum()), "priemer I_t": m,
@@ -428,15 +360,6 @@ def b4_moran(p: pd.DataFrame) -> None:
                                                           round(r["CI horná"], 3),
                                                           round(r["podiel hodín p<0,05 (I>0)"], 3), r["hodín"]]
                      for _, r in t.iterrows()})
-
-    # Moranovo I priemerných hodnôt (statický obraz: sú susedné letiská celkovo podobné?)
-    srows = []
-    for vname, X in variables.items():
-        xm = np.nanmean(X, axis=0)[None, :]
-        for a in ADJ_NAMES:
-            I, pv = moran_hourly(xm, load_adj(a))
-            srows.append({"premenná (ročný priemer)": vname, "matica": f"adj_{a}", "I": I[0], "p (720 perm.)": pv[0]})
-    save_tab(pd.DataFrame(srows), "B4_moran_rocne_priemery")
 
     # panelové Moranovo I (časové rady letísk; so spoločným šokom aj bez neho)
     prow = []
@@ -457,136 +380,6 @@ def b4_moran(p: pd.DataFrame) -> None:
     common_share = float(np.var(cs.mean(1)) * len(NODES) / np.var(cs, axis=0).sum())
     key("B4_podiel_spolocneho_soku", round(common_share, 3))
 
-    # anomália meškania: hodiny s počasím vs. bez počasia, po mesiacoch
-    crow = []
-    for a in ADJ_NAMES:
-        I, _ = per_hour[("anomália meškania", a)]
-        for label, sel in [("niekde počasie", any_weather), ("všade Jasno", ~any_weather)]:
-            m, lo, hi = block_ci(np.where(sel, I, np.nan), day)
-            crow.append({"matica": f"adj_{a}", "podmienka": label, "hodín": int((sel & np.isfinite(I)).sum()),
-                         "priemer I_t": m, "CI dolná": lo, "CI horná": hi})
-    ct = save_tab(pd.DataFrame(crow), "B4_moran_podla_pocasia")
-    key("B4_moran_podla_pocasia", {f"{r['matica']}|{r['podmienka']}": [round(r["priemer I_t"], 3),
-                                                                       round(r["CI dolná"], 3),
-                                                                       round(r["CI horná"], 3)]
-                                    for _, r in ct.iterrows()})
-    mon = pd.DataFrame({f"adj_{a}": pd.Series(per_hour[("anomália meškania", a)][0]).groupby(month).mean()
-                        for a in ADJ_NAMES})
-    save_tab(mon.reset_index(names="mesiac"), "B4_moran_po_mesiacoch")
-
-    # lokálne Moranovo I_i s lokálnym permutačným testom a kvadrantmi (prednáška 04)
-    lrows, lisa = [], {}
-    for vname in ["anomália meškania", "závažnosť počasia"]:
-        for a in ["dist", "flights"]:
-            L, pl, q = local_moran_test(variables[vname], load_adj(a))
-            lisa[(vname, a)] = (L, pl, q)
-            pmin = local_min_p(load_adj(a))
-            for i, ap in enumerate(NODES):
-                ok = q[:, i] >= 0
-                sig = ok & (pl[:, i] < 0.05)
-                m, lo, hi = block_ci(L[:, i], day)
-                row = {"premenná": vname, "matica": f"adj_{a}", "letisko": ap, "hodín": int(ok.sum()),
-                       "priemer I_i": m, "CI dolná": lo, "CI horná": hi,
-                       "min. dosiahnuteľné p": float(pmin[i]),
-                       "významných (p<0,05)": float(sig.sum() / ok.sum())}
-                for k, qn in enumerate(QUADRANTS):
-                    row[f"{qn} význ."] = float((sig & (q[:, i] == k)).sum() / ok.sum())
-                    row[f"{qn} všetky"] = float(((q[:, i] == k) & ok).sum() / ok.sum())
-                lrows.append(row)
-    lt = save_tab(pd.DataFrame(lrows), "B4_moran_lokalne")
-    key("B4_lisa", {f"{r['premenná']}|{r['matica']}|{r['letisko']}":
-                    {"význ.": round(r["významných (p<0,05)"], 3),
-                     **{qn: round(r[f"{qn} význ."], 3) for qn in QUADRANTS}} for _, r in lt.iterrows()})
-
-    # počasie (závažnosť) v SFO/SJC/LAX: kvadrant v hodinách, keď je na letisku aktívne počasie
-    wrows = []
-    L, pl, q = lisa[("závažnosť počasia", "dist")]
-    for i, ap in enumerate(NODES):
-        act = (cat[:, i] > 0) & (q[:, i] >= 0)
-        if act.sum():
-            wrows.append({"letisko": ap, "hodín s počasím": int(act.sum()),
-                          **{f"{qn}": float((q[act, i] == k).mean()) for k, qn in enumerate(QUADRANTS)},
-                          "významných": float((pl[act, i] < 0.05).mean())})
-    save_tab(pd.DataFrame(wrows), "B4_lisa_pocasie_aktivne")
-
-    # obrázok
-    fig, axes = plt.subplots(2, 2, figsize=(15, 10))
-    ax = axes[0, 0]
-    w = 0.26
-    for k, a in enumerate(ADJ_NAMES):
-        s = t[t["matica"] == f"adj_{a}"]
-        x = np.arange(len(s)) + (k - 1) * w
-        ax.bar(x, s["priemer I_t"], w, label=f"adj_{a} ({ADJ_LABEL[a]})",
-               yerr=[s["priemer I_t"] - s["CI dolná"], s["CI horná"] - s["priemer I_t"]], capsize=3)
-    ax.axhline(EI, color="black", ls="--", lw=1, label="E[I] = −1/(n−1) = −0,2")
-    ax.axhline(0, color="black", lw=0.5)
-    ax.set_xticks(range(len(variables)), list(variables), rotation=10)
-    ax.set(ylabel="priemerné I_t (95 % CI, bootstrap po dňoch)", title="Globálne Moranovo I po hodinách")
-    ax.legend(fontsize=8)
-
-    qcol = {"high–high": "#c0392b", "low–low": "#2e86c1", "high–low": "#f5b041", "low–high": "#85c1e9"}
-
-    def _stack(ax, x, shares: dict, width, hatch=None, label=True):
-        bottom = np.zeros(len(x))
-        for qn in QUADRANTS:
-            h = 100 * np.asarray(shares[qn], float)
-            ax.bar(x, h, width, bottom=bottom, color=qcol[qn], edgecolor="white", hatch=hatch,
-                   label=qn if label else None)
-            bottom += h
-        return bottom
-
-    # horný panel: kvadrant letiska v hodinách, keď je na ňom aktívne počasie (závažnosť, adj_dist)
-    ax = axes[0, 1]
-    wt = pd.DataFrame(wrows).set_index("letisko").reindex(NODES)
-    _stack(ax, np.arange(len(NODES)), {qn: wt[qn] for qn in QUADRANTS}, 0.6)
-    for i, ap in enumerate(NODES):
-        ax.text(i, 101, f"n={int(wt.loc[ap, 'hodín s počasím'])}", ha="center", fontsize=8)
-    ax.set_xticks(range(len(NODES)), NODES)
-    ax.set(ylabel="% hodín s počasím na letisku", ylim=(0, 108),
-           title="Lokálne Moranovo I_i – závažnosť počasia (adj_dist), hodiny s počasím na letisku\n"
-                 "high–high = počasie aj u susedov, high–low = počasie iba lokálne")
-    ax.legend(fontsize=8, loc="lower right")
-
-    # dolný panel: anomália meškania, všetky platné hodiny, adj_dist vs. adj_flights
-    ax = axes[1, 1]
-    s = lt[lt["premenná"] == "anomália meškania"]
-    for k, a in enumerate(["dist", "flights"]):
-        ss = s[s["matica"] == f"adj_{a}"].set_index("letisko").reindex(NODES)
-        x = np.arange(len(NODES)) + (k - 0.5) * 0.4
-        top = _stack(ax, x, {qn: ss[f"{qn} všetky"] for qn in QUADRANTS}, 0.38,
-                     hatch=None if k == 0 else "//", label=k == 0)
-        for xi, b, sg, pm in zip(x, top, ss["významných (p<0,05)"], ss["min. dosiahnuteľné p"]):
-            txt = f"význ. {100 * sg:.1f} %" if pm < 0.05 else f"p_min = {pm:.1f}"
-            ax.text(xi, b + 1, txt, ha="center", va="bottom", fontsize=7, rotation=90)
-    ax.set_xticks(range(len(NODES)), NODES)
-    ax.legend(*ax.get_legend_handles_labels(), fontsize=8, loc="upper center", ncol=4,
-              bbox_to_anchor=(0.5, -0.06))
-    ax.set(ylabel="% platných hodín", ylim=(0, 125),
-           title="Lokálne Moranovo I_i – anomália meškania (plné = adj_dist, šrafované = adj_flights)\n"
-                 "význ. = podiel hodín s p<0,05 (lokálny permutačný test, 120 perm.)")
-    ax.set_xticks(range(len(NODES)), NODES)
-    ax.tick_params(axis="x", pad=2)
-
-    ax = axes[1, 0]
-    groups = [(v, rc) for v in ["anomália meškania", "počasie aktívne (0/1)"] for rc in [False, True]]
-    for k, a in enumerate(ADJ_NAMES):
-        vals, ps = [], []
-        for v, rc in groups:
-            r = pt[(pt["premenná"] == v) & (pt["spoločný šok odstránený"] == rc) & (pt["matica"] == f"adj_{a}")].iloc[0]
-            vals.append(r["I panel"]); ps.append(r["p (720 perm.)"])
-        x = np.arange(len(groups)) + (k - 1) * 0.26
-        ax.bar(x, vals, 0.26, label=f"adj_{a}")
-        for xi, vi, pi in zip(x, vals, ps):
-            ax.text(xi, vi + (0.01 if vi >= 0 else -0.03), f"p={pi:.3f}", ha="center", fontsize=7, rotation=90,
-                    va="bottom" if vi >= 0 else "top")
-    ax.axhline(0, color="black", lw=0.5)
-    ax.set_xticks(range(len(groups)), [f"{v}\n{'bez spoločného šoku' if rc else 's spoločným šokom'}"
-                                       for v, rc in groups], fontsize=8)
-    ax.set(ylabel="panelové I", ylim=(-0.4, 0.42),
-           title="Panelové Moranovo I (časové rady, p z 720 permutácií uzlov)")
-    ax.legend(fontsize=8)
-
-    save_fig(fig, "B4_moran")
 
 
 def run() -> None:
