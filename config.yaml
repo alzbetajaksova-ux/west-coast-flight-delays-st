@@ -13,9 +13,12 @@ paths:
   airports: data/raw/flights/airports_lookup.csv
   interim: data/interim
   processed: data/processed
-  results: results
-  figures: results/figures/A
-  tables: results/tables/A
+  preds: results/preds                  # predikcie všetkých modelov na teste (preds_*.npz)
+  logs: results/logs                    # logy tréningu TGCN
+  tables: results/tables/analyza        # analýza dát (A, B)
+  figures: results/figures/analyza
+  model_tables: results/tables/modely   # modely a ich porovnanie (C, D, baseline)
+  model_figures: results/figures/modely
 
 period:
   start: "2018-01-01 00:00"      # UTC, vrátane

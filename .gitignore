@@ -1,5 +1,5 @@
 # Surové dáta (4,3 GB, súbory nad limitom GitHubu 100 MB) sa zdieľajú cez OneDrive.
-# Spracované dáta (data/interim, data/processed) a predikcie (results/*.npz) sú v Gite,
+# Spracované dáta (data/interim, data/processed) a predikcie (results/preds/*.npz) sú v Gite,
 # aby B, C a D mohli začať bez spúšťania spracovania.
 data/raw/
 
@@ -10,5 +10,5 @@ __pycache__/
 .DS_Store
 
 # Mriežka pre ConvLSTM a CNN-LSTM (62 + 86 MB) sa postaví za pár sekúnd:
-#   py -3.11 -m src.grid.build_grid
+#   python -m src.data.grid
 data/processed/X_grid*.npy
