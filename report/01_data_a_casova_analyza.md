@@ -340,7 +340,8 @@ Závery z baseline modelov:
   sezónny profil (zhoduje sa s ACF v 1.4).
 * Pri silnom daždi sú chyby všetkých baseline modelov o 40–70 % vyššie ako za jasna. Je to kategória,
   na ktorej majú neurónové modely najviac priestoru ukázať prínos.
-* **Referencia pre modely C a D:** MAE 6,8 / 7,5 / 8,2 min pre h = 1 / 3 / 6 na hlavnom teste. Model,
+* **Referencia pre modely C a D:** MAE 6,8 / 7,5 / 8,2 min pre h = 1 / 3 / 6 na hlavnom teste (najlepší
+  baseline pre každý horizont: VARX pri h = 1 a 3, sezónny + AR(1) pri h = 6). Model,
   ktorý tieto hodnoty neprekoná, neospravedlní svoju zložitosť.
 
 ## 1.9 Zhrnutie zistení a odporúčania pre modely
