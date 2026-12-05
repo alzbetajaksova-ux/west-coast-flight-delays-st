@@ -25,6 +25,44 @@ Potom sa namiesto `py -3.11` spúšťa `C:\Users\<meno>\.venvs\apcd\Scripts\pyth
 * Iba pre A/B stačí aj pôvodné:
   `py -3.11 -m pip install pandas numpy pyarrow scipy scikit-learn statsmodels matplotlib seaborn pyyaml`.
 
+## Správa a celý pipeline
+
+Správa je v `report/` po kapitolách (`00_uvod.md` … `06_zdroje.md`). Celá v jednom súbore je
+`report/sprava.md` a na odovzdanie `report/sprava.docx` (obsah, číslované obrázky a tabuľky, zoznam zdrojov).
+Po zmene ktorejkoľvek kapitoly ich treba vytvoriť znova:
+
+```bash
+py -3.11 -m src.report.build_report     # report/sprava.md + report/sprava.docx (docx potrebuje pypandoc_binary)
+```
+
+**Celý pipeline v poradí** (z koreňa repozitára, surové dáta v `data/raw/`):
+
+```bash
+# 1. dáta a analýza (A, B) – spolu ~4 min
+py -3.11 -m src.data.clean_flights            # data/interim/flights_*
+py -3.11 -m src.data.weather_hourly           # data/interim/weather_*
+py -3.11 -m src.data.build_processed          # data/processed/* (dátový kontrakt)
+py -3.11 -m src.baselines.baselines           # baseline predikcie + metriky
+py -3.11 -m src.analysis.temporal.run_all     # kapitola 1: tabuľky a obrázky A
+py -3.11 -m src.graph.adjacency               # matice susednosti
+py -3.11 -m src.analysis.spatial.run_all      # kapitola 2: tabuľky a obrázky B
+py -3.11 -m src.grid.build_grid               # mriežka X_grid*.npy (nie je v gite)
+# 2. tréning modelov (C, D) – hodiny; predikcie sú v gite, takže tento krok sa dá preskočiť
+#    príkazy sú v častiach C a D nižšie (TGCN na CPU, ConvLSTM a CNN-LSTM na GPU)
+# 3. hodnotenie a správa – ~1 min
+py -3.11 -m src.eval.run_c                    # tabuľky C (hlavný test)
+py -3.11 -m src.eval.run_c --split folds      # tabuľky C (foldy Q1–Q4)
+py -3.11 -m src.eval.figures_c                # obrázky C1–C6
+py -3.11 -m src.models.cnn_lstm.compare       # tabuľky D (porovnanie troch modelov)
+py -3.11 -m src.models.cnn_lstm.figures       # obrázky D1, D2
+py -3.11 -m src.report.build_report           # report/sprava.md, sprava.docx
+```
+
+**Overené z čistého klonu (5. 12. 2026):** kroky 1 a 3 prebehli z nového `git clone` (Windows, Python 3.11,
+`requirements.txt`) za ≈ 5 min bez chyby. Všetky tabuľky a predikcie vyšli zhodné s verziou v gite. Líšili sa iba
+tri súbory a len technicky: `flights_clean.parquet` (iné bajty, obsah zhodný), `B3_korelacie_vs_vzdialenost.png`
+(bajty obrázka) a `results/tables/B/key_numbers.json` (rozdiel na 14. desatinnom mieste).
+
 ## Dáta (osoba A) – stav: hotové na reálnych dátach
 
 Surové súbory patria do `data/raw/` (zdieľané cez OneDrive, nie v Gite):
@@ -166,6 +204,7 @@ py -3.11 -m src.models.cnn_lstm.tune          # 12 konfigurácií × E1, E2 pod�
 py -3.11 -m src.models.cnn_lstm.train --variant E1 E2 --split main Q1 Q2 Q3 Q4 --seeds 42 43 44
 py -3.11 -m src.models.cnn_lstm.bias          # krok 6: Huber vs. strata MAE vs. lr 3e-4 na validácii -> cnnlstm_bias.csv
 py -3.11 -m src.models.cnn_lstm.compare       # TGCNSkip, ConvLSTM, CNN-LSTM, baseline cez src/eval -> results/tables/D/D_*.csv
+py -3.11 -m src.models.cnn_lstm.figures       # obrázky kapitoly 4 -> results/figures/D/ (D1 po horizontoch, D2 po počasí)
 ```
 
 Hodnotenie CNN-LSTM ide cez spoločný kód `src/eval/` (ako TGCN): seedy sa priemerujú ako ensemble
@@ -208,12 +247,14 @@ src/eval/          spoločné hodnotenie modelov (compare), tabuľky (run_c), ob
 src/models/tgcn/   TGCN + TGCNSkip (PyTorch Geometric Temporal), tréning               (C)
 src/models/convlstm/  ConvLSTM (Keras, mriežka od D), tréning a ladenie                  (C)
 src/grid/, src/models/cnn_lstm/                                            (D)
+src/report/        zostavenie celej správy (build_report)                    (A)
 notebooks/         01_temporal.ipynb (A), 02_spatial.ipynb (B), 03_convlstm_gpu.ipynb (C, beh ConvLSTM na Kaggli)
 results/           preds_*.npz (baseline: preds_<model>_<split>; modely: preds_<model>_<variant>_<split>_s<seed>)
-                   tables/A|B|C|D, figures/A|B|C, logs/C (priebeh každého tréningu)
-report/            01_data_a_casova_analyza.md (A), 02_priestorova_analyza_a_zavery.md (B),
+                   tables/A|B|C|D, figures/A|B|C|D, logs/C (priebeh každého tréningu)
+report/            00_uvod.md (A), 01_data_a_casova_analyza.md (A), 02_priestorova_analyza_a_zavery.md (B),
                    03_tgcn_a_convlstm.md (C; na začiatku mapa sekcia -> tabuľky/obrázky),
-                   04_cnn_lstm_a_porovnanie.md (D), 05_zaver.md (B, D)
+                   04_cnn_lstm_a_porovnanie.md (D), 05_zaver.md (B, D), 06_zdroje.md;
+                   sprava.md a sprava.docx = celá správa (src.report.build_report)
 docs/              rozdelenie práce a stav projektu (PDF), pokyny pre osobu C
 requirements.txt   presné verzie knižníc pre celý projekt (Python 3.11, Windows, CPU)
 ```

@@ -16,16 +16,18 @@ Analýza pracuje s rokom 2018 (8 760 hodín × 6 letísk, UTC) a s panelom osoby
 o **anomálii meškania**, ide o hodinový cieľ *y* mínus jeho priemer pre letisko × miestnu hodinu × deň
 v týždni (rovnaká definícia ako v 1.5). Odstraňuje dennú a týždennú periodicitu, takže korelácie nie
 sú len dôsledkom toho, že všetky letiská majú špičku v rovnakom čase. Intervaly spoľahlivosti sú
-z **blokového bootstrapu po dňoch** (prevzorkujú sa celé dni), pretože susedné hodiny nie sú nezávislé.
+z **blokového bootstrapu po dňoch** [14] (prevzorkujú sa celé dni), pretože susedné hodiny nie sú nezávislé.
 
 ---
 
 ## 2.1 Graf letísk a matice susednosti
 
-(`src/graph/adjacency.py`, `B0_matice_susednosti.png`, `data/processed/adj_*.npy`)
+(`src/graph/adjacency.py`, obr. 2.1, `data/processed/adj_*.npy`)
 
 Pre TGCN sme pripravili tri matice 6 × 6 v poradí `[SEA, PDX, SFO, SJC, LAX, SAN]`. Každá zodpovedá
 inej hypotéze o tom, čo letiská spája:
+
+*Tabuľka 2.1: Matice susednosti grafu letísk pre TGCN.*
 
 | Matica | Konštrukcia | Hypotéza |
 |---|---|---|
@@ -46,16 +48,26 @@ Matice sa výrazne líšia:
 *Pre modely:* voľba matice nie je technický detail. Každá matica kóduje iný mechanizmus a porovnanie
 TGCN s nimi je priamy test, ktorý mechanizmus prevláda (2.10).
 
+![Obrázok 2.1](../results/figures/B/B0_matice_susednosti.png)
+
+*Obrázok 2.1: Matice susednosti grafu letísk pre TGCN (hrúbka hrany zodpovedá váhe).*
+
 ## 2.2 Účinok počasia sa líši medzi letiskami
 
-(`B1_ucinok_pocasia_po_letiskach.png/.csv`, `B2_mapa_letisk.png`, `B2_letiska_prehlad.csv`)
+(obr. 2.2, 2.3, `B1_ucinok_pocasia_po_letiskach.csv`, `B2_letiska_prehlad.csv`)
 
-**Skladba počasia** (B2): sever má počasie častejšie (SEA 18,6 %, PDX 16,7 % hodín, hlavne dážď),
+**Skladba počasia** (obr. 2.2): sever má počasie častejšie (SEA 18,6 %, PDX 16,7 % hodín, hlavne dážď),
 juh menej a hlavne hmlu (LAX 10,1 %, z toho 662 h hmly; SAN 4,8 %). Sneh je iba v SEA (24 h) a PDX
 (45 h). Najväčšie priemerné meškanie má SFO (10,0 min), najmenšie PDX (4,5 min).
 
+![Obrázok 2.2](../results/figures/B/B2_mapa_letisk.png)
+
+*Obrázok 2.2: Vľavo letiská (veľkosť = počet odletov, farba = priemerné meškanie, hrany = lety medzi letiskami) a meteostanice regiónu, vpravo skladba počasia po letiskách (2018).*
+
 **Účinok počasia** sme merali ako rozdiel anomálie meškania v danej kategórii oproti Jasnu **na tom
 istom letisku** (min, 95 % CI):
+
+*Tabuľka 2.2: Účinok počasia na anomáliu meškania oproti Jasnu na tom istom letisku (min, 95 % CI).*
 
 | Letisko | Dážď slabý | Dážď stredný/silný | Hmla | Sneh |
 |---|---|---|---|---|
@@ -72,17 +84,23 @@ istom letisku** (min, 95 % CI):
   po dňoch) je interakcia vysoko významná, F(15, 364) = 5,5, p ≈ 4·10⁻¹⁰. Účinok počasia teda nie je
   jeden spoločný posun, ale vlastnosť konkrétneho letiska.
 
+![Obrázok 2.3](../results/figures/B/B1_ucinok_pocasia_po_letiskach.png)
+
+*Obrázok 2.3: Účinok počasia na anomáliu meškania podľa letiska a kategórie (95 % CI).*
+
 *Pre modely:* model musí mať príznaky počasia na úrovni uzla a musí vedieť naučiť rôznu citlivosť
 letísk. Pri zdieľaných váhach (TGCN aj ConvLSTM zdieľajú parametre medzi uzlami/bunkami) to musí
 zachytiť cez interakciu s historickým meškaním uzla; je to jedno z miest, kde môžu modely zlyhať.
 
 ## 2.3 Korelácie medzi letiskami a vzdialenosť
 
-(`B3_korelacie_vs_vzdialenost.png`, `B3_korelacie_dvojic.csv`, `B3_mantel.csv`)
+(obr. 2.4, `B3_korelacie_dvojic.csv`, `B3_mantel.csv`)
 
 Pre všetkých 15 dvojíc letísk sme porovnali koreláciu s ich vzdialenosťou. Súlad celej korelačnej
-matice s maticou susednosti meria **Mantelov test**: korelácia horných trojuholníkov dvoch matíc,
+matice s maticou susednosti meria **Mantelov test** [16]: korelácia horných trojuholníkov dvoch matíc,
 p-hodnota z **všetkých 720 permutácií** označení letísk (pri 6 uzloch sa dá spočítať presne).
+
+*Tabuľka 2.3: Mantelov test: súlad korelácií medzi letiskami so vzdialenosťou a s maticami susednosti.*
 
 | Premenná | Mantel r s −vzdialenosťou (p) | najlepšia matica |
 |---|---|---|
@@ -102,11 +120,15 @@ p-hodnota z **všetkých 720 permutácií** označení letísk (pri 6 uzloch sa 
 grafom vzdialenosť, pre meškanie skôr letová sieť (hodinovo), a veľká časť korelácie je spoločná
 všetkým letiskám (2.4).
 
+![Obrázok 2.4](../results/figures/B/B3_korelacie_vs_vzdialenost.png)
+
+*Obrázok 2.4: Korelácia medzi letiskami podľa vzdialenosti – pri počasí klesá výrazne, pri meškaní slabo.*
+
 ## 2.4 Moranovo I na grafe letísk
 
-(`B4_moran.png`, `B4_moran_globalne.csv`, `B4_moran_panel.csv`, `B4_moran_lokalne.csv`)
+(obr. 2.5, `B4_moran_globalne.csv`, `B4_moran_panel.csv`, `B4_moran_lokalne.csv`)
 
-**Globálne Moranovo I** (prednáška 04): hodnoty centrujeme, z<sub>i</sub> = y<sub>i</sub> − ȳ, a
+**Globálne Moranovo I** (Moran [18]; prednáška 04 [24]): hodnoty centrujeme, z<sub>i</sub> = y<sub>i</sub> − ȳ, a
 
   I = (n / S₀) · zᵀWz / zᵀz,  S₀ = Σᵢ Σⱼ wᵢⱼ,  E₀(I) = −1/(n − 1) = −0,2 pre n = 6.
 
@@ -116,6 +138,8 @@ s pôvodnou (nenormalizovanou) W vychádzajú rovnaké závery (priemerné I<sub
 
 **(a) Moranovo I v každej hodine** (centrovanie cez 6 letísk v danej hodine, 5 931 hodín so všetkými
 letiskami platnými):
+
+*Tabuľka 2.4: Priemerné Moranovo I v jednotlivých hodinách (E₀ = −0,2).*
 
 | Premenná | `adj_chain` | `adj_dist` | `adj_flights` |
 |---|---|---|---|
@@ -136,6 +160,8 @@ I = Σₜ zₜᵀWzₜ / Σₜ zₜᵀzₜ (= vážený priemer korelácií suse
 podobnejší ako nesusedia?“. Spočítali sme ho aj po odstránení **spoločného šoku** (priemeru cez 6 letísk
 v každej hodine):
 
+*Tabuľka 2.5: Panelové Moranovo I so spoločným šokom a bez neho.*
+
 | Premenná | so spoločným šokom | bez spoločného šoku |
 |---|---|---|
 | počasie (`adj_dist`) | **0,29 (p = 0,003)** | **0,07 (p = 0,019)** |
@@ -149,7 +175,7 @@ v každej hodine):
   Letiská sa teda pohybujú spolu hlavne preto, že ich zasiahne rovnaký systémový vplyv (preťaženie
   siete, celoštátne obmedzenia), nie preto, že jedno „nakazí“ suseda.
 
-**(c) Lokálne Moranovo Iᵢ** (prednáška 04): Iᵢ = (zᵢ / m₂) · (Wz)ᵢ, m₂ = (1/n) Σ zᵢ², s klasifikáciou
+**(c) Lokálne Moranovo Iᵢ** (Anselin [1]; prednáška 04): Iᵢ = (zᵢ / m₂) · (Wz)ᵢ, m₂ = (1/n) Σ zᵢ², s klasifikáciou
 do kvadrantov high–high / low–low / high–low / low–high a **lokálnym permutačným testom** (hodnota
 letiska i ostáva, ostatných 5 sa permutuje, 5! = 120 permutácií, obojstranne). Overili sme, že priemer
 Iᵢ sa rovná globálnemu I.
@@ -158,6 +184,8 @@ Iᵢ sa rovná globálnemu I.
   najmenšie dosiahnuteľné p je 0,4 (významnosť nemožná). Pre meškanie je významných 2,6–4,7 % hodín,
   čo nie je viac ako pri náhodnosti (≈ 5 %). Lokálne zhluky meškaní sme nenašli.
 * Opisne sú kvadranty informatívne. V hodinách, keď je na letisku počasie (`adj_dist`):
+
+*Tabuľka 2.6: Kvadranty lokálneho Moranovho I v hodinách s počasím na letisku (`adj_dist`).*
 
 | | SEA | PDX | SFO | SJC | LAX | SAN |
 |---|---|---|---|---|---|---|
@@ -170,9 +198,13 @@ Iᵢ sa rovná globálnemu I.
 *Pre modely:* informácia od susedov má zmysel pre počasie (hlavne SFO a okolie), pre meškanie skôr
 cez spoločnú systémovú zložku než cez lokálne šírenie.
 
+![Obrázok 2.5](../results/figures/B/B4_moran.png)
+
+*Obrázok 2.5: Moranovo I pre meškanie a počasie na grafe letísk.*
+
 ## 2.5 Krížové korelácie s posunom: počasie v i → meškanie v j
 
-(`B5_krizove_korelacie.png`, `B5_krizove_korelacie.csv`, `B5_krizove_korelacie_suhrn.csv`)
+(obr. 2.6, `B5_krizove_korelacie.csv`, `B5_krizove_korelacie_suhrn.csv`)
 
 Korelácia závažnosti počasia na letisku i v čase t s anomáliou meškania na letisku j v čase t + k,
 k = 0–24 h. Nulové pásmo sme získali kruhovým posunom radu počasia o 7–358 dní (zachová autokoreláciu
@@ -191,13 +223,19 @@ oboch radov, zruší skutočnú väzbu); 95 % prah je |r| ≈ 0,03–0,09 podľa
 j v T + 1 až T + 15 h. Graf alebo mriežka, ktorá túto informáciu prenesie, môže pomôcť hlavne pri
 horizontoch 3 a 6 h.
 
+![Obrázok 2.6](../results/figures/B/B5_krizove_korelacie.png)
+
+*Obrázok 2.6: Krížové korelácie počasia na letisku *i* s anomáliou meškania na letisku *j* podľa posunu *k*.*
+
 ## 2.6 Advekcia: zrážky sa presúvajú zo severu na juh
 
-(`B6_advekcia.png`, `B6_advekcia.csv`, `B6_advekcia_po_rokoch.csv`, `B6_advekcia_denne.csv`)
+(obr. 2.7, `B6_advekcia.csv`, `B6_advekcia_po_rokoch.csv`, `B6_advekcia_denne.csv`)
 
 Hodinové krížové korelácie zrážkových udalostí (bez hmly, ktorá je lokálna) za 2016–2022, posun
 −48 až +48 h; kladný posun znamená, že zrážky sú na severe skôr. Asymetria = rozdiel súčtu korelácií
 pre posuny +1…+24 h a −24…−1 h, normalizovaný.
+
+*Tabuľka 2.7: Advekcia zrážok pozdĺž pobrežia (2016–2022).*
 
 | Dvojica | Vzdialenosť | Posun maxima | Rýchlosť | Rokov so smerom sever → juh |
 |---|---|---|---|---|
@@ -219,21 +257,29 @@ s priestorovou zložkou môže využiť (najmä pre LAX a SAN pri h = 6 h). Vše
 symetrické; smer sever → juh by zachytila iba smerová matica alebo konvolúcia na mriežke, ktorá sa
 smer naučí (ConvLSTM, CNN-LSTM s variantom E2).
 
+![Obrázok 2.7](../results/figures/B/B6_advekcia.png)
+
+*Obrázok 2.7: Advekcia: krížové korelácie zrážok medzi letiskami podľa posunu (2016–2022).*
+
 ## 2.7 Priestorovo-časový semivariogram a separabilita
 
-(`B7_semivariogram.png`, `B7_semivariogram_*.csv`, `B7_separabilita.csv`)
+(obr. 2.8, `B7_semivariogram_*.csv`, `B7_separabilita.csv`)
 
-Empirický priestorovo-časový semivariogram (prednáška 06)
+Empirický priestorovo-časový semivariogram (Cressie a Wikle [5]; prednáška 06 [24])
 
   γ(h, u) = 1 / (2 N(h, u)) · Σ [Z(sᵢ, t) − Z(sⱼ, t + u)]²
 
 cez dvojice letísk v triede vzdialenosti h a časy t, kde sú obe hodnoty platné. Premenné sme
 štandardizovali na každom letisku (rozptyl 1), takže γ ≈ 1 − ρ (ρ je korelácia).
 
+*Tabuľka 2.8: Priestorový semivariogram γ(h, 0) podľa vzdialenosti.*
+
 | h (km) | 49 | 175–207 | 497–719 | 887–1 122 | 1 345–1 692 |
 |---|---|---|---|---|---|
 | γ(h, 0) – počasie | 0,55 | 0,74 | 0,95 | 0,96 | 0,98 |
 | γ(h, 0) – meškanie | 0,83 | 0,73 | 0,72 | 0,79 | 0,81 |
+
+*Tabuľka 2.9: Časový semivariogram γ(0, u) podľa posunu.*
 
 | u (h) | 1 | 3 | 6 | 24 |
 |---|---|---|---|---|
@@ -259,9 +305,13 @@ korelácie cez h > 0 a u ∈ {1, 3, 6, 12, 24}; interval je z blokového bootstr
 rekurentnej bunke (TGCN: grafová konvolúcia vnútri GRU; ConvLSTM: konvolúcie v bránach LSTM), oproti
 CNN-LSTM, ktorý spracuje najprv priestor a potom čas.
 
+![Obrázok 2.8](../results/figures/B/B7_semivariogram.png)
+
+*Obrázok 2.8: Priestorovo-časový semivariogram počasia a meškania.*
+
 ## 2.8 Šírenie meškaní po letoch
 
-(`B8a_rotacie.png`, `B8b_*`, `B8c_prenos_pocasia_cez_lietadla.png`, `B8d_dovezene_pocasie.png`)
+(obr. 2.9–2.12, tabuľky `B8*`)
 
 **Rotácie lietadiel.** Každý prílet lietadla (`Tail_Number`) na jedno zo 6 letísk sme spárovali
 s jeho najbližším ďalším odletom z toho istého letiska (plánovaná otočka 20 min – 6 h): **564 430
@@ -274,13 +324,23 @@ rotácií**.
   v priemere o 82 min neskôr, pri otočke nad 120 min iba o 8 min.
 * `LateAircraftDelay` tvorí 40–60 % minút meškania odletov z našich letísk.
 
+![Obrázok 2.9](../results/figures/B/B8a_rotacie.png)
+
+*Obrázok 2.9: Vľavo prenos meškania cez otočku lietadla, vpravo pravdepodobnosť meškajúceho odletu podľa meškania príletu lietadla.*
+
 **Meškanie príletu z X podľa počasia v X** (lety medzi 6 letiskami): pri daždi v SFO prilietajú lety
 z SFO s meškaním 29–34 min (za Jasna 7 min), pri daždi v LAX 22–29 min (3 min), pri hmle v SEA 20 min
 (1,4 min). Hmla v LAX ani tu nemá účinok (3,8 min).
 
+![Obrázok 2.10](../results/figures/B/B8b_meskanie_priletu_podla_pocasia_v_X.png)
+
+*Obrázok 2.10: Meškanie príletu z letiska X podľa počasia v X.*
+
 **Prenos počasia cez lietadlá.** Porovnali sme meškanie nasledujúceho odletu z letiska j podľa toho,
 či prichádzajúce lietadlo odlietalo z X s počasím alebo za Jasna – **iba pre odlety, keď je na j
 Jasno** (Δ min, 95 % CI z bootstrapu po dňoch):
+
+*Tabuľka 2.10: Prenos počasia cez lietadlá: zmena meškania odletu z *j* pri Jasne na *j*, ak lietadlo prišlo z X s počasím (min, 95 % CI).*
 
 | Počasie v X → odlet z j | Δ meškania odletu z j |
 |---|---|
@@ -295,17 +355,25 @@ Jasno** (Δ min, 95 % CI z bootstrapu po dňoch):
   nie vzdialenosti (`adj_dist` r = −0,07). Je to priamy dôkaz, že meškania sa šíria po lietadlách.
 * **SFO je hlavný „exportér“ meškaní:** jeho počasie zhorší odlety na všetkých veľkých letiskách siete.
 
+![Obrázok 2.11](../results/figures/B/B8c_prenos_pocasia_cez_lietadla.png)
+
+*Obrázok 2.11: Prenos počasia cez lietadlá: zmena meškania odletu z *j* podľa počasia na letisku, odkiaľ lietadlo prišlo.*
+
 **„Dovezené počasie“ ako hodinový príznak** (podiel príletov v hodine, ktoré odleteli z letiska
 s počasím): korelácia s anomáliou meškania na j pri Jasne na j je slabá, r ≤ 0,07 (najviac SAN a PDX),
 podobne ako počasie susedov vážené `adj_flights`. Silný efekt na jednotlivých letoch sa v hodinovom
 priemere rozriedi, pretože v jednej hodine priletí z letiska s počasím iba pár lietadiel.
+
+![Obrázok 2.12](../results/figures/B/B8d_dovezene_pocasie.png)
+
+*Obrázok 2.12: „Dovezené počasie“ ako hodinový príznak a jeho korelácia s anomáliou meškania.*
 
 *Pre modely:* ak má graf pomôcť pri meškaní, mal by to byť graf letov. Očakávaný hodinový prínos je
 však malý a sústredený do hodín s dažďom v SFO.
 
 ## 2.9 Príčiny meškania: prečo je priamy podiel počasia iba 1–4 %
 
-(`B9_priciny_meskania.png`, `B9a_*`, `B9b_*`, `B9c_siroky_podiel_pocasia.csv`)
+(obr. 2.13, `B9a_*`, `B9b_*`, `B9c_siroky_podiel_pocasia.csv`)
 
 BTS delí minúty meškania letu (iba pri `ArrDelay ≥ 15`) na dopravcu, počasie, NAS (letová prevádzka),
 bezpečnosť a meškajúce lietadlo. Pre každé letisko a typ počasia sme spočítali **nadbytok minút na let
@@ -324,6 +392,8 @@ odlete) a prílety (počasie v cieli).
 **Širší odhad podielu počasia** = `WeatherDelay` + nadbytok NAS v hodinách s počasím (pri odlete
 alebo v cieli) + nadbytok LateAircraft pri odletoch, ktorých lietadlo priletelo z letiska s počasím:
 
+*Tabuľka 2.11: Podiel minút meškania pripísaný počasiu: priamy `WeatherDelay` a širší odhad.*
+
 | | SEA | PDX | SFO | SJC | LAX | SAN | **spolu** |
 |---|---|---|---|---|---|---|---|
 | priamy `WeatherDelay` | 3,8 % | 1,5 % | 1,4 % | 0,8 % | 1,2 % | 1,6 % | **1,7 %** |
@@ -333,6 +403,10 @@ Skutočný vplyv počasia je asi **2,5× väčší**, ako ukazuje `WeatherDelay`
 minút. Dôvody sú tri: (1) zníženie kapacity sa účtuje ako NAS, (2) prenos cez lietadlá ako LateAircraft,
 (3) počasie je zriedkavé – iba 13 % odletov má počasie pri odlete alebo v cieli. Väčšinu meškania tvorí
 dopravca, reťazenie meškaní počas dňa a vyťaženosť siete.
+
+![Obrázok 2.13](../results/figures/B/B9_priciny_meskania.png)
+
+*Obrázok 2.13: Rozklad nadbytočných minút meškania pri počasí podľa príčiny (odlety a prílety).*
 
 *Pre modely:* počasie vysvetľuje malú časť celkového meškania, preto sa celková MAE vďaka počasiu
 zlepší len málo. Rozdiely modelov treba hľadať v hodinách s počasím – presne preto hodnotíme po
@@ -364,13 +438,15 @@ kategóriách počasia.
 
 ## 2.11 Hypotézy pre modely (overia C a D)
 
+*Tabuľka 2.12: Hypotézy H1–H8 pre modely.*
+
 | # | Hypotéza | Z čoho plynie | Ako overiť |
 |---|---|---|---|
 | H1 | Najväčšie chyby budú pri **daždi v SFO a LAX** a **hmle v SEA**; hmla v LAX/SJC a počasie v PDX budú „ľahké“ (chyba ako za Jasna). | 2.2, 2.9 | MAE po letisko × kategória, s počtom hodín a CI |
 | H2 | TGCN s **`adj_flights`** bude pre meškanie aspoň taký dobrý ako s `adj_dist` a `adj_chain`. | 2.3, 2.4, 2.8 | TGCN so 3 maticami, 3 seedy, Diebold–Mariano |
 | H3 | Rozdiel medzi TGCN s ľubovoľnou maticou a abláciou A = I bude **malý na celkovej MAE**; prínos sa ukáže hlavne v hodinách s počasím. Časť prínosu bude len spoločný šok (A = I ho nevidí). | 2.4, 2.8 | TGCN (A = I) vs. TGCN (adj_*) po kategóriách počasia |
 | H4 | Priestorová informácia pomôže najviac **SAN a LAX pri daždi v SFO** a pri horizontoch **3–6 h**. | 2.5, 2.6, 2.8 | chyba SAN/LAX v hodinách s počasím v SFO, po horizontoch |
-| H5 | **Variant E2** (222 staníc) zlepší predikciu oproti E1 hlavne pre LAX a SAN pri h = 6 h, keď sa blíži front zo severu; pri hmle nepomôže. | 2.6, 2.4 (c) | ConvLSTM / CNN-LSTM E1 vs. E2 po letiskách a horizontoch |
+| H5 | **Variant E2** (227 staníc) zlepší predikciu oproti E1 hlavne pre LAX a SAN pri h = 6 h, keď sa blíži front zo severu; pri hmle nepomôže. | 2.6, 2.4 (c) | ConvLSTM / CNN-LSTM E1 vs. E2 po letiskách a horizontoch |
 | H6 | Modely so spojeným priestorom a časom (TGCN, ConvLSTM) budú aspoň také dobré ako CNN-LSTM. | 2.7 | porovnanie 3 modelov, rovnaký rozpočet ladenia |
 | H7 | Zlepšenie oproti lineárnemu VARX (MAE 6,8 / 7,5 / 8,3 min) bude na celom teste **malé**, pretože počasie vysvetľuje ≈ 4 % minút meškania. | 2.9 | MAE celkovo vs. po kategóriách |
 | H8 | O **snehu** (61 platných hodín, iba fold Q1) sa nedá urobiť spoľahlivý záver. | 1.5, 2.2 | šírka CI pre sneh vo fold Q1 |
