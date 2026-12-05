@@ -29,10 +29,14 @@ Potom sa namiesto `py -3.11` spúšťa `C:\Users\<meno>\.venvs\apcd\Scripts\pyth
 
 Správa je v `report/` po kapitolách (`00_uvod.md` … `06_zdroje.md`). Celá v jednom súbore je
 `report/sprava.md` a na odovzdanie `report/sprava.docx` (obsah, číslované obrázky a tabuľky, zoznam zdrojov).
+**Skrátená verzia na obhajobu** (24 strán, členená podľa bodov zadania: analýza, TGCN, ConvLSTM,
+CNN-LSTM, záver s kľúčovými bodmi a otázkami) je v `report/kratka/` (`00_uvod.md` … `07_zdroje.md`),
+zostavená do `report/kratka/sprava_kratka.md` a `sprava_kratka.docx`.
 Po zmene ktorejkoľvek kapitoly ich treba vytvoriť znova:
 
 ```bash
-py -3.11 -m src.report.build_report     # report/sprava.md + report/sprava.docx (docx potrebuje pypandoc_binary)
+py -3.11 -m src.report.build_report            # report/sprava.md + report/sprava.docx (docx potrebuje pypandoc_binary)
+py -3.11 -m src.report.build_report --kratka   # report/kratka/sprava_kratka.md + .docx
 ```
 
 **Celý pipeline v poradí** (z koreňa repozitára, surové dáta v `data/raw/`):
@@ -56,6 +60,7 @@ py -3.11 -m src.eval.figures_c                # obrázky C1–C6
 py -3.11 -m src.models.cnn_lstm.compare       # tabuľky D (porovnanie troch modelov)
 py -3.11 -m src.models.cnn_lstm.figures       # obrázky D1, D2
 py -3.11 -m src.report.build_report           # report/sprava.md, sprava.docx
+py -3.11 -m src.report.build_report --kratka  # skrátená verzia report/kratka/sprava_kratka.*
 ```
 
 **Overené z čistého klonu (5. 12. 2026):** kroky 1 a 3 prebehli z nového `git clone` (Windows, Python 3.11,
@@ -255,6 +260,7 @@ report/            00_uvod.md (A), 01_data_a_casova_analyza.md (A), 02_priestoro
                    03_tgcn_a_convlstm.md (C; na začiatku mapa sekcia -> tabuľky/obrázky),
                    04_cnn_lstm_a_porovnanie.md (D), 05_zaver.md (B, D), 06_zdroje.md;
                    sprava.md a sprava.docx = celá správa (src.report.build_report)
+report/kratka/     skrátená verzia na obhajobu (00–07, sprava_kratka.md/.docx; build_report --kratka)
 docs/              rozdelenie práce a stav projektu (PDF), pokyny pre osobu C
 requirements.txt   presné verzie knižníc pre celý projekt (Python 3.11, Windows, CPU)
 ```
