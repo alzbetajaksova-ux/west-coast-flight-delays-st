@@ -7,7 +7,7 @@ a porovnanie troch priestorovo-časových modelov podľa počasia.
 ## Hlavné výsledky
 
 MAE v minútach pri h = 1 / 3 / 6. Ide o priemer predikcií 3 seedov na 4 štvrťročných foldoch Q1–Q4
-(hlavný test november–december je v `results/tables/D/D_porovnanie.csv`).
+(hlavný test november–december je v `results/tables/modely/D_porovnanie.csv`).
 
 | Model | Priestor | Parametre | MAE h = 1 / 3 / 6 |
 |---|---|---|---|
@@ -23,43 +23,61 @@ MAE v minútach pri h = 1 / 3 / 6. Ide o priemer predikcií 3 seedov na 4 štvr�
 * ConvLSTM je lepší ako CNN-LSTM pri h = 1, CNN-LSTM pri h = 3–6.
 * Počasie z okolitých staníc (mriežka E2) nepomohlo ani jednému mriežkovému modelu.
 
+## Prehľad na obhajobu
+
+| Notebook | Obsah |
+|---|---|
+| [`notebooks/01_analyza.ipynb`](notebooks/01_analyza.ipynb) | dáta, časové a priestorové vlastnosti, šírenie po letoch, hypotézy H1–H8 |
+| [`notebooks/02_modely.ipynb`](notebooks/02_modely.ipynb) | úloha a hodnotenie, TGCN, ConvLSTM, CNN-LSTM, porovnanie podľa horizontu a počasia |
+
+Notebooky nič nepočítajú, iba načítajú hotové tabuľky z `results/` a ukážu obrázky. Dajú sa čítať aj priamo
+na GitHube.
+
 ## Štruktúra
 
 ```
-config.yaml           spoločné parametre (uzly, okno L = 24, horizonty, rozdelenia, kategórie počasia, mriežka)
-requirements.txt      presné verzie knižníc (Python 3.11, Windows)
-data/interim/         vyčistené lety a počasie (z data/raw/, ktoré nie je v gite)
-data/processed/       dátový kontrakt pre modely: X_nodes, Y, mask, weather_cat, split, adj_* (matice grafu)
-src/data/             čistenie dát, hodinová agregácia, WindowDataset                    (osoba A)
-src/analysis/temporal/  analýza: obsah dát, časové vlastnosti, vplyv počasia v čase       (A)
-src/analysis/spatial/   analýza: priestor, Moranovo I, semivariogram, šírenie po letoch   (B)
-src/graph/            matice susednosti grafu letísk (chain, dist, flights)              (B)
-src/baselines/        persistence, sezónny, sezónny + AR(1), lineárny VARX               (A)
-src/models/tgcn/      TGCN a TGCNSkip (PyTorch Geometric Temporal)                       (C)
-src/models/convlstm/  ConvLSTM (Keras)                                                   (C)
-src/grid/             mriežka 17 × 9 pre ConvLSTM a CNN-LSTM (E1, E2)                     (D)
-src/models/cnn_lstm/  CNN-LSTM (Keras), porovnanie troch modelov                         (D)
-src/eval/             spoločné hodnotenie: MAE/RMSE, blokový bootstrap, Diebold–Mariano  (C)
-notebooks/convlstm_gpu.ipynb   ladenie a tréning ConvLSTM na GPU (Kaggle)
-results/preds_*.npz   predikcie všetkých modelov na teste
-results/tables/       tabuľky výsledkov (A, B analýza; C, D modely)
-results/figures/      obrázky na obhajobu
+config.yaml                 spoločné parametre (uzly, okno L = 24, horizonty, rozdelenia, kategórie počasia, cesty)
+requirements.txt            presné verzie knižníc (Python 3.11, Windows)
+data/interim/               vyčistené lety a počasie (z data/raw/, ktoré nie je v gite)
+data/processed/             dátový kontrakt pre modely: X_nodes, Y, mask, weather_cat, split, adj_* (matice grafu)
+
+src/data/config.py          načítanie config.yaml a ciest
+src/data/prepare.py         čistenie letov a počasia, hodinová agregácia, dátový kontrakt      (A)
+src/data/graph.py           matice susednosti grafu letísk (chain, dist, flights)              (B)
+src/data/grid.py            mriežka 17 × 9 (E1, E2) a GridDataset                               (D)
+src/data/dataset.py         WindowDataset: vstupné okná 24 h a ciele h = 1, 3, 6                 (A)
+src/analysis/common.py      načítanie panelu, štýl obrázkov, ukladanie tabuliek
+src/analysis/temporal.py    časová analýza: obsah dát, profily, ACF, vplyv počasia v čase       (A)
+src/analysis/spatial.py     priestorová analýza: Moranovo I, Mantel, advekcia, šírenie po letoch (B)
+src/models/baselines.py     persistence, sezónny, sezónny + AR(1), lineárny VARX                (A)
+src/models/tgcn.py          TGCN a TGCNSkip (PyTorch Geometric Temporal): model, tréning, ladenie (C)
+src/models/convlstm.py      ConvLSTM (Keras): model, tréning, ladenie                          (C)
+src/models/cnn_lstm.py      CNN-LSTM (Keras): model, tréning, ladenie, analýza biasu            (D)
+src/evaluation/metrics.py   MAE/RMSE s CI, blokový bootstrap, Diebold–Mariano, porovnávacie tabuľky
+src/evaluation/run.py       hodnotenie a porovnanie všetkých modelov, obrázky C a D             (C, D)
+
+notebooks/                  01_analyza, 02_modely (prehľad), convlstm_gpu (tréning ConvLSTM na Kaggli)
+results/preds/              predikcie všetkých modelov na teste (preds_<model>_<split>[_s<seed>].npz)
+results/logs/               logy tréningu TGCN
+results/tables/analyza/     tabuľky analýzy (A*, B*, key_numbers_*.json)
+results/tables/modely/      tabuľky modelov (C*, D*, baseline_*, ladenie *_tuning.csv, behy *_runs.csv)
+results/figures/            obrázky na obhajobu (analyza/, modely/)
 ```
 
 ## Obrázky na obhajobu
 
 | Obrázok | Čo ukazuje |
 |---|---|
-| `A/A2_profily.png` | denný, týždenný a ročný profil meškania a počasia |
-| `A/A3_event_study.png` | meškanie narastá 2–4 h po začiatku počasia a po jeho konci doznieva |
-| `B/B2_mapa_letisk.png` | letiská, letová sieť, meteostanice a skladba počasia |
-| `B/B1_ucinok_pocasia_po_letiskach.png` | účinok počasia je lokálny (dážď v SFO, hmla v SEA) |
-| `B/B3_korelacie_vs_vzdialenost.png` | počasie súvisí so vzdialenosťou, meškanie skôr s letovou sieťou |
-| `B/B8c_prenos_pocasia_cez_lietadla.png` | počasie sa prenáša po letoch cez meškajúce lietadlá |
-| `C/C2_oversmoothing.png` | prečo štandardný TGCN zlyhá a ako pomôže skip cesta |
-| `C/C5_priklad_sfo.png` | príklad: dážď v SFO a predikcie všetkých modelov |
-| `D/D1_mae_podla_horizontu.png` | porovnanie troch modelov a VARX podľa horizontu |
-| `D/D2_mae_podla_pocasia.png` | porovnanie modelov podľa počasia |
+| `analyza/A2_profily.png` | denný, týždenný a ročný profil meškania a počasia |
+| `analyza/A3_event_study.png` | meškanie narastá 2–4 h po začiatku počasia a po jeho konci doznieva |
+| `analyza/B2_mapa_letisk.png` | letiská, letová sieť, meteostanice a skladba počasia |
+| `analyza/B1_ucinok_pocasia_po_letiskach.png` | účinok počasia je lokálny (dážď v SFO, hmla v SEA) |
+| `analyza/B3_korelacie_vs_vzdialenost.png` | počasie súvisí so vzdialenosťou, meškanie skôr s letovou sieťou |
+| `analyza/B8c_prenos_pocasia_cez_lietadla.png` | počasie sa prenáša po letoch cez meškajúce lietadlá |
+| `modely/C2_oversmoothing.png` | prečo štandardný TGCN zlyhá a ako pomôže skip cesta |
+| `modely/C5_priklad_sfo.png` | príklad: dážď v SFO a predikcie všetkých modelov |
+| `modely/D1_mae_podla_horizontu.png` | porovnanie troch modelov a VARX podľa horizontu |
+| `modely/D2_mae_podla_pocasia.png` | porovnanie modelov podľa počasia |
 
 ## Prostredie
 
@@ -74,39 +92,33 @@ spúšťajú z koreňa repozitára ako moduly (`python -m ...`).
 
 ## Spustenie
 
-Spracované dáta aj predikcie sú v gite, takže tréning sa dá preskočiť. Analýza a hodnotenie trvajú
-spolu približne 5 minút:
+Spracované dáta aj predikcie sú v gite, takže tréning sa dá preskočiť. Všetky tabuľky a obrázky
+z `results/` vytvoria tieto príkazy (spolu približne 3 minúty):
 
 ```bash
-python -m src.analysis.temporal.run_all       # analýza A -> results/tables/A, figures/A
-python -m src.analysis.spatial.run_all        # analýza B -> results/tables/B, figures/B
-python -m src.baselines.baselines             # baseline modely
-python -m src.eval.run_c                      # TGCN: hlavný test -> results/tables/C
-python -m src.eval.run_c --split folds        # TGCN: foldy Q1–Q4
-python -m src.eval.figures_c                  # obrázky C2, C5
-python -m src.models.cnn_lstm.compare         # porovnanie troch modelov -> results/tables/D
-python -m src.models.cnn_lstm.figures         # obrázky D1, D2
+python -m src.analysis.temporal      # časová analýza       -> results/tables/analyza, results/figures/analyza
+python -m src.analysis.spatial       # priestorová analýza  -> results/tables/analyza, results/figures/analyza
+python -m src.models.baselines       # baseline modely      -> results/preds, results/tables/modely
+python -m src.evaluation.run         # hodnotenie a porovnanie všetkých modelov -> results/tables/modely, results/figures/modely
 ```
 
 Spracovanie surových dát (súbory z OneDrive do `data/raw/`):
 
 ```bash
-python -m src.data.clean_flights
-python -m src.data.weather_hourly
-python -m src.data.build_processed
-python -m src.graph.adjacency
-python -m src.grid.build_grid                 # X_grid*.npy (nie sú v gite, ~5 s)
+python -m src.data.prepare           # lety, počasie, dátový kontrakt (kroky: flights weather processed)
+python -m src.data.graph             # matice grafu adj_*
+python -m src.data.grid              # mriežka X_grid*.npy (nie je v gite, ~5 s)
 ```
 
 Tréning modelov (ladenie: 12 konfigurácií, 1 seed, výber podľa validácie; potom 3 seedy):
 
 ```bash
-python -m src.models.tgcn.tune --workers 4
-python -m src.models.tgcn.train --adj all --split main --seeds 42 43 44 --skip   # TGCNSkip; bez --skip TGCN
-python -m src.models.tgcn.train --adj flights --split all --seeds 42 43 44 --skip   # foldy Q1–Q4 (aj --adj identity)
-python -m src.models.convlstm.tune                                                   # GPU, cez notebook
-python -m src.models.convlstm.train --tuned --split main Q1 Q2 Q3 Q4
-python -m src.models.cnn_lstm.tune
-python -m src.models.cnn_lstm.train --variant E1 E2 --split main Q1 Q2 Q3 Q4 --seeds 42 43 44
-python -m src.models.cnn_lstm.bias            # prečo modely podhodnocujú vrcholy (strata, lr)
+python -m src.models.tgcn tune --workers 4
+python -m src.models.tgcn train --adj all --split main --seeds 42 43 44 --skip      # TGCNSkip; bez --skip TGCN
+python -m src.models.tgcn train --adj flights --split all --seeds 42 43 44 --skip   # foldy Q1–Q4 (aj --adj identity)
+python -m src.models.convlstm tune                                                    # GPU, cez notebooks/convlstm_gpu.ipynb
+python -m src.models.convlstm train --tuned --split main Q1 Q2 Q3 Q4
+python -m src.models.cnn_lstm tune
+python -m src.models.cnn_lstm train --variant E1 E2 --split main Q1 Q2 Q3 Q4 --seeds 42 43 44
+python -m src.models.cnn_lstm bias       # prečo modely podhodnocujú vrcholy (strata, lr)
 ```
