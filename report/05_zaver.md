@@ -120,10 +120,9 @@ teste (`C_main_tgcnskip_H2_matice.csv`), pri H3 a H4 ΔMAE graf − A = I na fol
 * **Nepotvrdili sa hypotézy o priestorovom prenose počasia** (H4, H5): ani graf, ani počasie z okolia
   nepomohli letiskám na juhu pri daždi na severe. Advekcia (2.6) je zreteľná v dátach počasia, ale pri
   horizonte do 6 h ju modely nevyužijú – front zo SFO do LAX ide ≈ 13 h.
-* **Hypotézy o architektúre platia iba čiastočne** (H2, H3, H6): graf letov je správna voľba (H2), ale
-  jeho prínos je malý a nesie hlavne spoločný šok siete; pri počasí pomôže iba na najkratší horizont
-  (H3). Spojenie priestoru a času v jednej
-  bunke (H6) samo nestačí – ConvLSTM je pri h = 3–6 horší ako CNN-LSTM, a štandardný TGCN bez skip
+* **Hypotézy o architektúre platia iba sčasti** (H2 platí, H3 a H6 čiastočne): graf letov je správna
+  voľba (H2), ale jeho prínos je malý a nesie hlavne spoločný šok siete; pri počasí pomôže iba na
+  najkratší horizont (H3). Spojenie priestoru a času v jednej bunke (H6) samo nestačí – ConvLSTM je pri h = 3–6 horší ako CNN-LSTM, a štandardný TGCN bez skip
   cesty bol pri h = 1 horší ako oba mriežkové modely (3.12). Rozhoduje, či model vie **oddeliť vlastný
   signál letiska od susedov**.
 
