@@ -7,8 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.analysis.temporal.common import (AP_COLORS, CATS, MONTHS_SK, NODES, departures, key, panel, plt, save_fig,
-                                          save_tab)
+from src.analysis.temporal.common import CATS, NODES, key, panel, save_tab
 from src.data.config import STATIONS, load_config, path
 
 
@@ -43,16 +42,6 @@ def join_checks() -> None:
         indent=2, ensure_ascii=False), encoding="utf-8")
 
     rep = json.loads((path("interim") / "flights_dst_report.json").read_text(encoding="utf-8"))
-    d = departures()
-    # počet odletov po UTC hodinách okolo zmien času – overenie, že nevznikla diera ani zdvojenie
-    out = []
-    for day, label in [("2018-03-11", "jar (PST→PDT)"), ("2018-11-04", "jeseň (PDT→PST)")]:
-        a = pd.Timestamp(day) + pd.Timedelta(hours=6)
-        win = pd.date_range(a, a + pd.Timedelta(hours=8), freq="h")
-        cnt = d[d["hour_utc"].isin(win)].groupby("hour_utc").size().reindex(win, fill_value=0)
-        for t, c in cnt.items():
-            out.append({"zmena": label, "hodina UTC": t, "miestne": t.tz_localize("UTC").tz_convert("America/Los_Angeles").strftime("%H:%M %Z"), "odletov": c})
-    save_tab(pd.DataFrame(out), "A4_letny_cas_okolie")
     checks = pd.DataFrame([
         ("CRSDepTime = '2400'", rep["crs_dep_2400"]),
         ("CRSArrTime = '2400'", rep["crs_arr_2400"]),
@@ -93,22 +82,8 @@ def typical_year() -> None:
     key("events_2018_vs_mean_ratio", ratio.round(2).to_dict())
     key("events_2018_rank_of_7", rank.astype(int).to_dict())
     key("events_total_2018_vs_mean", [int(piv.loc[2018].sum()), float(others.sum(1).mean())])
-    by_type = w6.groupby(["year", "Type"]).size().unstack(fill_value=0)
-    save_tab(by_type.reset_index(), "A4_udalosti_typ_po_rokoch")
     key("months_abs_z_gt2", int((tab["z"].abs() > 2).sum()))
     key("jan_vs_jul_events_7y", [int(w6[w6.month == 1].shape[0]), int(w6[w6.month == 7].shape[0])])
-
-    fig, axes = plt.subplots(2, 3, figsize=(16, 7), sharex=True)
-    for ax, n in zip(axes.ravel(), NODES):
-        t = tab.loc[n]
-        ax.fill_between(t.index, (t["mean"] - t["std"]).clip(lower=0), t["mean"] + t["std"], color="grey", alpha=0.25,
-                        label="2016–22 bez 2018: ±1σ")
-        ax.plot(t.index, t["mean"], color="grey", lw=1.5, label="priemer")
-        ax.plot(t.index, t["2018"], color=AP_COLORS[n], marker="o", lw=2, label="2018")
-        ax.set(title=f"{n}: udalosti počasia za mesiac", xticks=range(1, 13))
-        ax.set_xticklabels(MONTHS_SK, rotation=45, fontsize=8)
-    axes[0, 0].legend()
-    save_fig(fig, "A4_typickost_2018")
 
 
 def split_table() -> None:

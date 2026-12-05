@@ -32,5 +32,3 @@ cython
 # ConvLSTM (C), CNN-LSTM (D) – Keras
 tensorflow==2.21.0
 keras==3.15.1
-# zostavenie správy do .docx (src.report.build_report; bez neho sa vytvorí iba sprava.md)
-pypandoc_binary==1.17

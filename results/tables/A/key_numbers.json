@@ -1,8 +1,6 @@
 {
   "n_departures": 745226,
   "n_flights_touching": 1323693,
-  "cause_filled_iff_arrdel15": 1.0,
-  "missing_depdelay": 6484,
   "dep_mean": 8.096826767667196,
   "dep_median": -2.0,
   "dep_p99": 157.0,
@@ -13,9 +11,6 @@
   "dep_share_gt60": 0.051587699088450366,
   "dep_minutes_share_from_gt60": 0.5735842071349632,
   "dep_max": 1527.0,
-  "cancel_share": 0.008982510003676737,
-  "cancel_weather_share_of_cancelled": 0.33716761278757096,
-  "diverted_share": 0.002482468405557509,
   "cause_share_CarrierDelay": 0.30823815002798655,
   "cause_share_WeatherDelay": 0.017352587872773804,
   "cause_share_NASDelay": 0.259577284307007,
@@ -50,8 +45,6 @@
   "daily_profile_min": -1.297821568778385,
   "daily_profile_max_hour": 13,
   "daily_profile_max": 11.94886114761279,
-  "fog_peak_hour_local": 10,
-  "fog_share_5_10_local": 0.4068865179437439,
   "weekly_profile": {
     "po": 8.48,
     "ut": 7.02,
@@ -75,8 +68,6 @@
     "nov": 9.53,
     "dec": 8.33
   },
-  "month_min": "sep",
-  "month_max": "aug",
   "acf_lag1_mean": 0.4528516978901949,
   "acf_lag24_mean": 0.22746565968053808,
   "anom_acf_lag1_mean": 0.41937163279075435,
@@ -219,79 +210,5 @@
     "Dážď stredný/silný": 113,
     "Hmla": 549,
     "Sneh": 0
-  },
-  "baseline_main": {
-    "linear_varx": {
-      "1": 6.76,
-      "3": 7.52,
-      "6": 8.31
-    },
-    "persistence": {
-      "1": 8.29,
-      "3": 9.4,
-      "6": 10.51
-    },
-    "seasonal": {
-      "1": 8.62,
-      "3": 8.62,
-      "6": 8.62
-    },
-    "seasonal_ar1": {
-      "1": 7.53,
-      "3": 7.88,
-      "6": 8.19
-    }
-  },
-  "baseline_main_rmse": {
-    "linear_varx": {
-      "1": 10.15,
-      "3": 11.63,
-      "6": 13.09
-    },
-    "persistence": {
-      "1": 12.27,
-      "3": 14.06,
-      "6": 16.0
-    },
-    "seasonal": {
-      "1": 13.75,
-      "3": 13.75,
-      "6": 13.75
-    },
-    "seasonal_ar1": {
-      "1": 11.36,
-      "3": 12.12,
-      "6": 12.92
-    }
-  },
-  "baseline_folds_h1_by_weather": {
-    "linear_varx": {
-      "Jasno": 6.47,
-      "Dážď slabý": 7.24,
-      "Dážď stredný/silný": 9.02,
-      "Hmla": 7.45,
-      "Sneh": 8.85
-    },
-    "persistence": {
-      "Jasno": 8.33,
-      "Dážď slabý": 9.06,
-      "Dážď stredný/silný": 12.16,
-      "Hmla": 8.49,
-      "Sneh": 11.34
-    },
-    "seasonal": {
-      "Jasno": 7.91,
-      "Dážď slabý": 8.84,
-      "Dážď stredný/silný": 13.55,
-      "Hmla": 9.16,
-      "Sneh": 10.01
-    },
-    "seasonal_ar1": {
-      "Jasno": 7.25,
-      "Dážď slabý": 8.01,
-      "Dážď stredný/silný": 10.8,
-      "Hmla": 7.82,
-      "Sneh": 9.1
-    }
   }
 }

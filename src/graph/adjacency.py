@@ -25,7 +25,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.data.config import NODES, STATIONS, load_config, path
+from src.data.config import NODES, STATIONS, path
 
 EARTH_RADIUS_KM = 6371.0088
 KAPPA = 0.1  # prah pre adj_dist
@@ -107,41 +107,6 @@ def to_edge_index(A: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.stack([src, dst]).astype(np.int64), A[src, dst].astype(np.float32)
 
 
-def plot_adjacency(coords: pd.DataFrame, mats: dict[str, np.ndarray], fname) -> None:
-    """Mapa letísk s hranami a teplotné mapy troch matíc."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    fig, axes = plt.subplots(2, 3, figsize=(14, 9), gridspec_kw={"height_ratios": [1.25, 1]})
-    for k, (name, A) in enumerate(mats.items()):
-        ax = axes[0, k]
-        for i in range(len(NODES)):
-            for j in range(i + 1, len(NODES)):
-                if A[i, j] > 0:
-                    ax.plot(coords["lon"].iloc[[i, j]], coords["lat"].iloc[[i, j]], color="tab:blue",
-                            lw=0.5 + 4 * A[i, j] / A.max(), alpha=0.7, zorder=1)
-        ax.scatter(coords["lon"], coords["lat"], s=60, color="tab:red", zorder=2)
-        for n, r in coords.iterrows():
-            ax.annotate(n, (r["lon"], r["lat"]), xytext=(5, 3), textcoords="offset points")
-        ax.set_xlim(-125, -116); ax.set_ylim(32, 49); ax.set_aspect(1.25)
-        ax.set_xticks([-124, -120, -116])
-        ax.set_title(name); ax.set_xlabel("dĺžka (°)"); ax.set_ylabel("šírka (°)")
-
-        ax = axes[1, k]
-        im = ax.imshow(A, cmap="Blues", vmin=0)
-        ax.set_xticks(range(len(NODES)), NODES); ax.set_yticks(range(len(NODES)), NODES)
-        for i in range(len(NODES)):
-            for j in range(len(NODES)):
-                ax.text(j, i, f"{A[i, j]:.2f}", ha="center", va="center", fontsize=8,
-                        color="white" if A[i, j] > 0.6 * A.max() else "black")
-        fig.colorbar(im, ax=ax, fraction=0.046)
-    fig.suptitle("Matice susednosti grafu letísk pre TGCN (hrúbka hrany ~ váha)")
-    fig.tight_layout()
-    fig.savefig(fname, dpi=130)
-    plt.close(fig)
-
-
 # ---------------------------------------------------------------------------
 def main() -> None:
     out = path("processed")
@@ -172,11 +137,6 @@ def main() -> None:
     }
     with open(out / "adj_meta.json", "w", encoding="utf-8") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=2)
-
-    fig_dir = path("results") / "figures" / "B"
-    fig_dir.mkdir(parents=True, exist_ok=True)
-    plot_adjacency(coords, {"adj_chain": A_chain, "adj_dist": A_dist, "adj_flights": A_flights},
-                   fig_dir / "B0_matice_susednosti.png")
 
     pd.set_option("display.width", 140)
     fmt = lambda A: pd.DataFrame(A, index=NODES, columns=NODES).round(3)

@@ -154,19 +154,11 @@ def main() -> None:
     T = path("tables")
     models = ["persistence", "seasonal", "seasonal_ar1", "linear_varx"]
     res = path("results")
-    rows_h, rows_cat, rows_ap, rows_fold_cat = [], [], [], []
-    for m in models:
-        p = load_predictions(res / f"preds_{m}_main.npz")
-        rows_h.append(metrics_table(p, by=("horizon",)).assign(model=m))
-        rows_cat.append(metrics_table(p, by=("horizon", "weather_cat")).assign(model=m))
-        rows_ap.append(metrics_table(p, by=("horizon", "airport")).assign(model=m))
-        pf = load_predictions([res / f"preds_{m}_{q}.npz" for q in ["Q1", "Q2", "Q3", "Q4"]])
-        rows_fold_cat.append(metrics_table(pf, by=("horizon", "weather_cat")).assign(model=m))
-    for rows, fn in [(rows_h, "baseline_main_by_horizon.csv"), (rows_cat, "baseline_main_by_weather.csv"),
-                     (rows_ap, "baseline_main_by_airport.csv"), (rows_fold_cat, "baseline_folds_by_weather.csv")]:
-        df = pd.concat(rows, ignore_index=True)
-        cols = ["model"] + [c for c in df.columns if c != "model"]
-        df[cols].round(3).to_csv(T / fn, index=False)
+    # porovnanie s ostatnými modelmi (po počasí, foldy) robia src.eval.run_c a src.models.cnn_lstm.compare
+    rows_h = [metrics_table(load_predictions(res / f"preds_{m}_main.npz"), by=("horizon",)).assign(model=m)
+              for m in models]
+    df = pd.concat(rows_h, ignore_index=True)
+    df[["model"] + [c for c in df.columns if c != "model"]].round(3).to_csv(T / "baseline_main_by_horizon.csv", index=False)
     pd.DataFrame(info).T.to_csv(T / "baseline_params.csv")
     print(pd.concat(rows_h)[["model", "horizon", "n", "MAE", "MAE_lo", "MAE_hi", "RMSE"]].round(2).to_string(index=False))
 

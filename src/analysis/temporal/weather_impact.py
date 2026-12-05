@@ -1,23 +1,12 @@
-"""A3 – Vplyv počasia v čase: meškanie podľa kategórie × letiska × dennej doby × sezóny,
+"""A3 – Vplyv počasia v čase: meškanie podľa kategórie a letiska,
 event study (nábeh a doznievanie meškania okolo udalosti) a korelácia s posunom."""
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-from src.analysis.temporal.common import (AP_COLORS, CATS, CAT_COLORS, NODES, key, mean_ci, panel, plt, save_fig,
+from src.analysis.temporal.common import (CATS, CAT_COLORS, NODES, key, mean_ci, panel, plt, save_fig,
                                           save_tab, seasonal_anomaly)
-
-TOD_BINS = [(5, 9, "ráno 5–9"), (10, 13, "dopoludnie 10–13"), (14, 17, "popoludnie 14–17"), (18, 23, "večer 18–23")]
-SEASONS = ["zima", "jar", "leto", "jeseň"]
-
-
-def _tod(h):
-    for a, b, name in TOD_BINS:
-        if a <= h <= b:
-            return name
-    return "noc 0–4"
-
 
 def by_category() -> None:
     p = panel()
@@ -36,51 +25,13 @@ def by_category() -> None:
 
     t = v.pivot_table(index="airport", columns="cat_name", values="y", aggfunc="mean").reindex(NODES)[CATS]
     n = v.pivot_table(index="airport", columns="cat_name", values="y", aggfunc="size").reindex(NODES)[CATS]
-    a = v.pivot_table(index="airport", columns="cat_name", values="anom", aggfunc="mean").reindex(NODES)[CATS]
     save_tab(t.round(2).join(n.add_suffix(" n")).reset_index(), "A3_kategoria_x_letisko")
-    save_tab(a.round(2).join(n.add_suffix(" n")).reset_index(), "A3_kategoria_x_letisko_anomalia")
     key("rain_heavy_sfo_vs_clear", [float(t.loc["SFO", "Dážď stredný/silný"]), float(t.loc["SFO", "Jasno"])])
     key("fog_sea_vs_clear", [float(t.loc["SEA", "Hmla"]), float(t.loc["SEA", "Jasno"])])
     key("fog_lax_vs_clear", [float(t.loc["LAX", "Hmla"]), float(t.loc["LAX", "Jasno"])])
     key("rain_any_sfo_vs_clear", [float(v.loc[(v.airport == "SFO") & v.cat.isin([1, 2]), "y"].mean()),
                                   float(t.loc["SFO", "Jasno"])])
 
-    # kategória × denná doba × sezóna
-    v["tod"] = v["hour_local"].map(_tod)
-    ts = v.pivot_table(index=["season", "tod"], columns="cat_name", values="anom", aggfunc="mean")[CATS]
-    tn = v.pivot_table(index=["season", "tod"], columns="cat_name", values="anom", aggfunc="size")[CATS]
-    save_tab(ts.round(2).join(tn.add_suffix(" n")).reset_index(), "A3_kategoria_x_doba_x_sezona")
-
-    fig, axes = plt.subplots(1, 3, figsize=(19, 5.2), gridspec_kw={"width_ratios": [1, 1.2, 1.5]})
-    ax = axes[0]
-    ax.bar(cat["kategória"], cat["priemer y"], yerr=[cat["priemer y"] - cat["95% CI dolná"], cat["95% CI horná"] - cat["priemer y"]],
-           color=[CAT_COLORS[c] for c in cat["kategória"]], capsize=4)
-    for i, r in cat.iterrows():
-        ax.text(i, 0.5, f"n={r['hodín']}", ha="center", color="white", fontsize=8, rotation=90, va="bottom")
-    ax.set(title="Priemerné meškanie podľa počasia", ylabel="min (95 % CI)")
-    ax.tick_params(axis="x", rotation=30)
-    ax = axes[1]
-    im = ax.imshow(a.to_numpy(dtype=float), cmap="RdBu_r", vmin=-15, vmax=15, aspect="auto")
-    for i in range(len(NODES)):
-        for j in range(len(CATS)):
-            val, cnt = a.iloc[i, j], n.iloc[i, j]
-            if not np.isnan(val):
-                ax.text(j, i, f"{val:+.1f}\n({int(cnt)})", ha="center", va="center", fontsize=7.5)
-    ax.set_xticks(range(len(CATS)), CATS, rotation=30)
-    ax.set_yticks(range(len(NODES)), NODES)
-    ax.grid(False)
-    ax.set_title("Anomália (min): letisko × počasie (n h)")
-    fig.colorbar(im, ax=ax, shrink=0.8)
-    ax = axes[2]
-    tod_order = [b[2] for b in TOD_BINS]
-    sub = ts.reindex([(s, t_) for s in SEASONS for t_ in tod_order])
-    im = ax.imshow(sub[CATS[1:]].to_numpy(dtype=float).T, cmap="RdBu_r", vmin=-15, vmax=15, aspect="auto")
-    ax.set_yticks(range(4), [c.replace(" stredný/silný", " str./silný") for c in CATS[1:]])
-    ax.set_xticks(range(len(sub)), [f"{s[:3]}·{t_.split()[0]}" for s, t_ in sub.index], rotation=60, fontsize=8)
-    ax.grid(False)
-    ax.set_title("Anomália (min): počasie × sezóna × doba")
-    fig.colorbar(im, ax=ax, shrink=0.8)
-    save_fig(fig, "A3_pocasie_vs_meskanie")
 
 
 def _episodes(active: np.ndarray, cat: np.ndarray, merge_gap: int = 1):
@@ -158,18 +109,11 @@ def lagged_corr(max_lag: int = 12) -> None:
     p = panel().copy()
     p["anom"] = seasonal_anomaly(p)
     rows = []
-    fig, ax = plt.subplots(figsize=(8, 4))
     for n in NODES:
         sub = p[p["airport"] == n].reset_index(drop=True)
         w = (sub["cat"] > 0).astype(float)
         r = [w.corr(sub["anom"].shift(-k)) for k in range(-6, max_lag + 1)]
         rows.append(pd.Series(r, index=range(-6, max_lag + 1), name=n))
-        ax.plot(range(-6, max_lag + 1), r, color=AP_COLORS[n], marker=".", label=n)
-    ax.axhline(0, color="k", lw=0.8)
-    ax.axvline(0, color="k", ls=":", lw=1)
-    ax.set(title="Korelácia počasie(t) × anomália meškania(t+k) na tom istom letisku", xlabel="k (h)", ylabel="Pearson r")
-    ax.legend(ncol=3)
-    save_fig(fig, "A3_korelacia_s_posunom")
     df = pd.DataFrame(rows).T.rename_axis("posun_h").reset_index()
     save_tab(df, "A3_korelacia_s_posunom")
     key("lagcorr_k0", {n: round(float(df.loc[df.posun_h == 0, n].iloc[0]), 3) for n in NODES})

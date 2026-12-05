@@ -5,21 +5,16 @@ neskoro odlieta z j (LateAircraftDelay), aj keď je na j Jasno.
 
 B8a rotácie lietadiel: prílet lietadla (Tail_Number) na j spárovaný s jeho najbližším ďalším
     odletom z j (plánovaná otočka 20 min – 6 h); koľko z meškania príletu prejde do odletu
-B8b meškanie príletu z X podľa počasia v X (pri odlete z X), lety medzi 6 letiskami
 B8c prenos počasia cez lietadlá: meškanie nasledujúceho odletu z j, keď prichádzajúce lietadlo
     odlietalo z X s počasím vs. za Jasna v X; iba hodiny, keď je na j Jasno -> matica X -> j,
     porovnanie s adj_flights (Mantel)
-B8d „dovezené počasie“ po hodinách: podiel príletov na j, ktoré odleteli z letiska s aktívnym
-    počasím; korelácia s anomáliou meškania na j pri Jasne na j (kandidát na príznak uzla)
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
-from src.analysis.spatial.common import (CATS, CAT_COLORS, NODES, key, load_adj, mantel, path, plt, save_fig,
-                                         save_tab, wide)
-from src.analysis.spatial.spatial import _anomaly_panel, block_ci
+from src.analysis.spatial.common import NODES, key, load_adj, mantel, path, plt, save_fig, save_tab
 
 MIN_TURN, MAX_TURN = pd.Timedelta(minutes=20), pd.Timedelta(hours=6)
 BUFFER_MIN = 30      # predpokladaný minimálny čas na otočku pri výpočte rezervy (slack)
@@ -89,70 +84,6 @@ def b8a_rotations(r: pd.DataFrame) -> None:
     t = save_tab(pd.DataFrame(rows), "B8a_rotacie")
     key("B8a_rotacie", t.set_index("letisko").round(3).to_dict("index"))
 
-    # obrázok: meškanie odletu vs. meškanie príletu podľa rezervy na otočku
-    bins = [-60, 0, 15, 30, 60, 120, 300]
-    lab = ["≤0", "0–15", "15–30", "30–60", "60–120", "120–300"]
-    r = r.assign(in_bin=pd.cut(r["in_ArrDelay"].clip(-60, 300), bins, labels=lab),
-                 slack_bin=pd.cut(r["turn_sched_min"], [0, 60, 120, 360], labels=["otočka ≤60 min",
-                                                                                   "60–120 min", ">120 min"]))
-    fig, axes = plt.subplots(1, 2, figsize=(15, 5.2))
-    ax = axes[0]
-    for sb, g in r.groupby("slack_bin", observed=True):
-        m = g.groupby("in_bin", observed=True)["out_DepDelay"].mean()
-        ax.plot(m.index.astype(str), m.values, marker="o", label=sb)
-    ax.set(xlabel="meškanie príletu lietadla (min)", ylabel="priemerné meškanie nasledujúceho odletu (min)",
-           title="Prenos meškania cez otočku lietadla (všetkých 6 letísk)")
-    ax.legend()
-    ax = axes[1]
-    tt = t[t["letisko"] != "spolu"]
-    x = np.arange(len(tt))
-    ax.bar(x - 0.2, 100 * tt["P(odlet >15 | prílet >15)"], 0.4, label="prílet > 15 min", color="tab:red")
-    ax.bar(x + 0.2, 100 * tt["P(odlet >15 | prílet ≤15)"], 0.4, label="prílet ≤ 15 min", color="tab:gray")
-    for xi, v in zip(x, tt["podiel LateAircraft v min. odletu"]):
-        ax.text(xi, 2, f"LateAircraft\n{100 * v:.0f} %", ha="center", fontsize=8, color="white")
-    ax.set_xticks(x, tt["letisko"])
-    ax.set(ylabel="% odletov > 15 min", title="Pravdepodobnosť meškajúceho odletu podľa príletu lietadla")
-    ax.legend()
-    save_fig(fig, "B8a_rotacie")
-
-
-# ---------------------------------------------------------------------------
-# B8b – meškanie príletu z X podľa počasia v X
-# ---------------------------------------------------------------------------
-def b8b_export(f: pd.DataFrame, wl: pd.Series) -> None:
-    g = f[f["Origin"].isin(NODES) & f["Dest"].isin(NODES) & f["dep_utc"].notna() & f["arr_utc"].notna()].copy()
-    g["cat_X"] = _cat_at(wl, g["dep_utc"], g["Origin"])
-    g["cat_dest"] = _cat_at(wl, g["arr_utc"], g["Dest"])
-    g["day"] = g["dep_utc"].dt.date
-    rows = []
-    for x in NODES:
-        gx = g[g["Origin"] == x]
-        base = gx[gx["cat_X"] == 0]["ArrDelay"].clip(-60, 300).mean()
-        for c, name in enumerate(CATS):
-            s = gx[(gx["cat_X"] == c)]
-            s2 = s[s["cat_dest"] == 0]
-            m, lo, hi = block_ci(s["ArrDelay"].clip(-60, 300).to_numpy(), s["day"].to_numpy())
-            rows.append({"odlet z X": x, "počasie v X": name, "letov": len(s), "priem. meškanie príletu": m,
-                         "CI dolná": lo, "CI horná": hi, "rozdiel vs. Jasno v X": m - base,
-                         "priem. pri Jasne v cieli": s2["ArrDelay"].clip(-60, 300).mean(), "letov (cieľ Jasno)": len(s2)})
-    t = save_tab(pd.DataFrame(rows), "B8b_meskanie_priletu_podla_pocasia_v_X")
-    key("B8b", {f"{r['odlet z X']}|{r['počasie v X']}": [round(r["priem. meškanie príletu"], 2), int(r["letov"])]
-                for _, r in t.iterrows() if r["letov"] >= 30})
-
-    fig, ax = plt.subplots(figsize=(11, 5))
-    w = 0.16
-    for k, name in enumerate(CATS):
-        s = t[t["počasie v X"] == name].set_index("odlet z X").reindex(NODES)
-        ok = s["letov"] >= 30
-        x = np.arange(len(NODES)) + (k - 2) * w
-        e = s["priem. meškanie príletu"].where(ok)
-        ax.bar(x, e, w, color=CAT_COLORS[name], label=name,
-               yerr=[(e - s["CI dolná"]).where(ok).fillna(0), (s["CI horná"] - e).where(ok).fillna(0)], capsize=2)
-    ax.set_xticks(range(len(NODES)), NODES)
-    ax.set(xlabel="letisko odletu X", ylabel="priemerné meškanie príletu (min, 95 % CI)",
-           title="Meškanie príletu letov medzi 6 letiskami podľa počasia na letisku odletu X (≥ 30 letov)")
-    ax.legend(fontsize=8, ncol=5)
-    save_fig(fig, "B8b_meskanie_priletu_podla_pocasia_v_X")
 
 
 # ---------------------------------------------------------------------------
@@ -243,59 +174,13 @@ def b8c_weather_transfer(r: pd.DataFrame, wl: pd.Series) -> None:
     save_fig(fig, "B8c_prenos_pocasia_cez_lietadla")
 
 
-# ---------------------------------------------------------------------------
-# B8d – „dovezené počasie“ po hodinách
-# ---------------------------------------------------------------------------
-def b8d_imported_weather(f: pd.DataFrame, wl: pd.Series, p: pd.DataFrame) -> None:
-    g = f[f["Origin"].isin(NODES) & f["Dest"].isin(NODES) & f["dep_utc"].notna() & f["arr_utc"].notna()].copy()
-    g["wx_X"] = (_cat_at(wl, g["dep_utc"], g["Origin"]) > 0).astype(float)
-    g["hour"] = g["arr_utc"].dt.floor("h")
-    imp = g.groupby(["hour", "Dest"])["wx_X"].agg(["mean", "size"]).reset_index()
-    ts = pd.read_csv(path("processed") / "timestamps.csv", parse_dates=["time_utc"])
-    share = imp.pivot(index="hour", columns="Dest", values="mean").reindex(index=ts["time_utc"], columns=NODES)
-    share = share.fillna(0.0).to_numpy()          # bez príletov zo 6 letísk -> 0
-
-    A = np.where(wide(p, "valid").to_numpy(bool), wide(p, "anom").to_numpy(float), np.nan)
-    cat = wide(p, "cat").to_numpy()
-    sev = wide(p, "severity").to_numpy(float)
-    W = load_adj("flights")
-    nbr_sev = sev @ (W / W.sum(1, keepdims=True)).T   # počasie susedov vážené letmi (čo „vidí“ GCN s adj_flights)
-
-    rows = []
-    for j, ap in enumerate(NODES):
-        for k in range(0, 7):
-            for name, X in [("dovezené počasie (podiel príletov)", share), ("počasie susedov (adj_flights)", nbr_sev)]:
-                x = X[: len(X) - k, j] if k else X[:, j]
-                y = A[k:, j]
-                c = cat[k:, j] == 0
-                ok = np.isfinite(x) & np.isfinite(y) & c
-                rows.append({"letisko": ap, "posun h": k, "príznak": name,
-                             "r (j Jasno)": np.corrcoef(x[ok], y[ok])[0, 1], "n": int(ok.sum())})
-    t = save_tab(pd.DataFrame(rows), "B8d_dovezene_pocasie")
-    best = t.loc[t.groupby(["letisko", "príznak"])["r (j Jasno)"].idxmax()]
-    key("B8d", {f"{r['letisko']}|{r['príznak']}": [round(r["r (j Jasno)"], 3), int(r["posun h"])]
-                for _, r in best.iterrows()})
-
-    fig, axes = plt.subplots(1, 2, figsize=(15, 4.8), sharey=True)
-    for ax, name in zip(axes, ["dovezené počasie (podiel príletov)", "počasie susedov (adj_flights)"]):
-        for ap in NODES:
-            s = t[(t["letisko"] == ap) & (t["príznak"] == name)]
-            ax.plot(s["posun h"], s["r (j Jasno)"], marker="o", label=ap)
-        ax.axhline(0, color="black", lw=0.6)
-        ax.set(xlabel="posun k (h)", ylabel="corr(príznak_j(t), anomália_j(t+k)), j Jasno", title=name)
-        ax.legend(fontsize=8, ncol=3)
-    save_fig(fig, "B8d_dovezene_pocasie")
-
-
 def run() -> None:
     f = _flights()
     wl = _weather_lookup()
     r = rotations(f)
     print(f"rotácií: {len(r)}")
     print("B8a …"); b8a_rotations(r)
-    print("B8b …"); b8b_export(f, wl)
     print("B8c …"); b8c_weather_transfer(r, wl)
-    print("B8d …"); b8d_imported_weather(f, wl, _anomaly_panel())
 
 
 if __name__ == "__main__":

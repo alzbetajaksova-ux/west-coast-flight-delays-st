@@ -98,7 +98,6 @@ def main() -> None:
     report: dict = {}
     w = load_raw()
     stations6 = [STATIONS[n] for n in NODES]
-    st2node = {v: k for k, v in STATIONS.items()}
 
     w6 = w[w["AirportCode"].isin(stations6)].copy()
     w6.to_csv(path("interim") / "weather_events_6.csv", index=False)
