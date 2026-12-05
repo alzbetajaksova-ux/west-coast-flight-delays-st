@@ -4,8 +4,8 @@
 predikcie v `results/preds_cnnlstm_<E1|E2>_<split>_s<seed>.npz`. Čísla počíta spoločný hodnotiaci
 modul `src/eval/` (3.2), takže sedia s tabuľkami kapitoly 3; príkazy sú na konci kapitoly.*
 
-> **Stav kapitoly (pracovná verzia, 4. 12. 2026):** hotové 4.1–4.10. Na kontrolu ostatnými členmi
-> (krížová kontrola C ↔ D), záverečnú tabuľku hypotéz preberá kapitola 5.
+> **Stav kapitoly (5. 12. 2026):** hotové 4.1–4.10, krížová kontrola C ↔ D prebehla (PR #5, #6);
+> záverečnú tabuľku hypotéz preberá kapitola 5.
 
 Kapitola 3 zaviedla úlohu, hodnotenie a dva modely, ktoré spájajú priestor a čas v jednej bunke:
 TGCN (graf letísk) a ConvLSTM (mriežka). Táto kapitola opisuje **tretí model, CNN-LSTM, ktorý priestor
@@ -117,7 +117,7 @@ Medián je 15 epoch, najlepšia epocha 7 (E1), čas 4,4 min/beh na notebookovom 
 |---|---|---|
 | persistence | 8,29 / 9,40 / 10,51 | 8,42 / 9,40 / 10,41 |
 | sezónny + AR(1) | 7,53 / 7,88 / 8,19 | 7,35 / 7,62 / 7,80 |
-| lineárny VARX | 6,76 / 7,52 / 8,31 | 6,58 / 7,13 / 7,63 |
+| lineárny VARX | 6,76 / 7,52 / 8,31 | 6,59 / 7,13 / 7,63 |
 | **CNN-LSTM E1** | **6,43 / 6,86 / 7,39** | **6,30 / 6,68 / 7,10** |
 | CNN-LSTM E2 | 6,74 / 7,10 / 7,66 | 6,50 / 6,79 / 7,15 |
 
@@ -145,7 +145,7 @@ Medián je 15 epoch, najlepšia epocha 7 (E1), čas 4,4 min/beh na notebookovom 
 
 | Model | vstup | parametre | epochy (najlepšia) | čas/beh | hlavný test h = 1 / 3 / 6 | foldy h = 1 / 3 / 6 |
 |---|---|---|---|---|---|---|
-| lineárny VARX | 6 × 22 | 57 024 | – | – | 6,76 / 7,52 / 8,31 | 6,58 / 7,13 / 7,63 |
+| lineárny VARX | 6 × 22 | 57 024 | – | – | 6,76 / 7,52 / 8,31 | 6,59 / 7,13 / 7,63 |
 | **TGCNSkip `flights`** | graf | **12 635** | 19 (11) | 10,1 min, CPU | **5,89 / 6,78** / 7,41 | **5,67 / 6,50 / 6,92** |
 | ConvLSTM E1 | mriežka | 381 155 | 12 (4) | 8,0 min, GPU T4 | 6,35 / 7,05 / 7,51 | 6,16 / 6,80 / 7,22 |
 | CNN-LSTM E1 | mriežka | 92 178 | 15 (7) | 4,4 min, GPU RTX 4050 | 6,43 / 6,86 / **7,39** | 6,30 / 6,68 / 7,10 |
