@@ -10,7 +10,6 @@ Uzly v pevnom poradí config['nodes'] = [SEA, PDX, SFO, SJC, LAX, SAN].
                                     (oba smery spolu, symetrická), škálované na [0, 1] delením maximom
   adj_flights_directed.npy [6, 6] – počet letov i -> j (riadok = Origin, stĺpec = Dest), nenormalizované
   distance_km.npy  [6, 6] float32 – haversinova vzdialenosť staníc (km)
-  adj_meta.json                   – poradie uzlov, súradnice, σ, κ, surové počty letov, popis
 
 Konvencia: diagonála je 0 (bez slučiek). GCN vrstva v TGCN (PyTorch Geometric Temporal) si
 slučky pridáva sama (add_self_loops) a maticu symetricky normalizuje D^-1/2 (A + I) D^-1/2,
@@ -20,7 +19,6 @@ Spustenie:  python -m src.data.graph
 """
 from __future__ import annotations
 
-import json
 
 import numpy as np
 import pandas as pd
@@ -123,21 +121,6 @@ def main() -> None:
                     ("adj_flights_directed", M.astype(np.float32)), ("distance_km", D)]:
         assert A.shape == (len(NODES), len(NODES))
         np.save(out / f"{name}.npy", A)
-
-    meta = {
-        "nodes": NODES,
-        "coords": coords.reset_index().to_dict(orient="records"),
-        "diagonal": "0 (bez slučiek; GCN si pridá A + I sám)",
-        "adj_chain": "reťazec SEA–PDX–SFO–SJC–LAX–SAN, váha 1",
-        "adj_dist": {"formula": "exp(-d^2 / sigma^2), < kappa -> 0", "sigma_km": round(sigma, 1),
-                     "kappa": KAPPA},
-        "adj_flights": "(N_ij + N_ji) / max, N_ij = počet plánovaných letov i -> j v roku 2018",
-        "flights_directed_counts": {o: {d: int(M[i, j]) for j, d in enumerate(NODES)}
-                                    for i, o in enumerate(NODES)},
-        "identity": "ablácia A = I: load_adj('identity') vráti nulovú maticu (GCN pridá iba slučky)",
-    }
-    with open(out / "adj_meta.json", "w", encoding="utf-8") as fh:
-        json.dump(meta, fh, ensure_ascii=False, indent=2)
 
     pd.set_option("display.width", 140)
     fmt = lambda A: pd.DataFrame(A, index=NODES, columns=NODES).round(3)

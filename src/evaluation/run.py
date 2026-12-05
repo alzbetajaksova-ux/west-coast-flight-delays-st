@@ -13,7 +13,6 @@ MAE cez seedy (stabilita) a predikcia spriemerovanÃ¡ cez seedy (ensemble) pre pÃ
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from collections import defaultdict
 
@@ -396,12 +395,11 @@ def model_info() -> pd.DataFrame:
         df = pd.read_csv(path("model_tables") / file)
         df["model"] = df["run"].str.extract(r"^((?:convlstm|cnnlstm)_E[12])")[0]
         runs.append(df[df["run"].str.contains(final)][["model", "params", "epochs", "best_epoch", "train_s"]])
-    logs = []
-    for f in sorted((path("logs")).glob("tgcnskip_flights_*_s*.json")):
-        j = json.loads(f.read_text(encoding="utf-8"))
-        logs.append(dict(model="tgcnskip_flights", params=j["n_params"], epochs=j["epochs_run"],
-                         best_epoch=j["best_epoch"] + 1, train_s=j["train_time_s"]))
-    df = pd.concat(runs + [pd.DataFrame(logs)], ignore_index=True)
+    tg = pd.read_csv(path("model_tables") / "tgcn_runs.csv")
+    tg["model"] = tg["model"] + "_" + tg["adj"]
+    runs.append(tg[(tg["model"] == "tgcnskip_flights") & tg["run"].str.contains(final)]
+                [["model", "params", "epochs", "best_epoch", "train_s"]])
+    df = pd.concat(runs, ignore_index=True)
     out = df.groupby("model").agg(params=("params", "max"), runs=("params", "size"),
                                   epochs_median=("epochs", "median"), best_epoch_median=("best_epoch", "median"),
                                   train_min_median=("train_s", lambda s: s.median() / 60)).reindex(FINAL)

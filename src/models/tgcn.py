@@ -6,13 +6,12 @@
 
 Model: TGCN bunka (GCN + GRU) na grafe adj_<chain|dist|flights|identity>. TGCNSkip pridáva k výstupu
 GCN skip cestu z vlastných príznakov uzla (proti oversmoothingu). Predikcie -> results/preds,
-logy -> results/logs, ladenie -> results/tables/modely/tgcn_tuning.csv.
+behy -> results/tables/modely/tgcn_runs.csv, ladenie -> tgcn_tuning.csv.
 """
 from __future__ import annotations
 
 import argparse
 import itertools
-import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -140,7 +139,7 @@ def n_params(model: nn.Module) -> int:
 # Výstupy:
 #   results/preds/preds_tgcn_<adj>_<split>_s<seed>.npz   formát dátového kontraktu (save_predictions)
 #                                                   (--skip: model „tgcnskip“ namiesto „tgcn“)
-#   results/logs/tgcn_<adj>_<split>_s<seed>.json  hyperparametre, priebeh, najlepšia epocha, čas, počet parametrov
+#   results/tables/modely/tgcn_runs.csv             hyperparametre, najlepšia epocha, čas, počet parametrov, MAE
 #
 # Postup (rovnaký pre všetky varianty, aby boli porovnateľné):
 #   * vstup: WindowDataset(mode="graph"), príznaky normalizované μ, σ z tréningu daného rozdelenia,
@@ -177,7 +176,7 @@ def predict(model, x: torch.Tensor, batch: int = 256) -> np.ndarray:
 
 def train_one(adj_name: str, split: str, seed: int, hp: dict, verbose: bool = True, skip: bool = False,
               save_test: bool = True) -> dict:
-    """save_test=False (ladenie): test sa nepredikuje ani neukladá, log ide do results/logs/tuning/."""
+    """save_test=False (ladenie): test sa nepredikuje ani neukladá; riadok zapíše ladenie do tgcn_tuning.csv."""
     set_seed(seed)
     kw = dict(mode="graph", split=split, normalize_y=True)
     tr, va = (WindowDataset(part=p, **kw) for p in ("train", "val"))
@@ -230,7 +229,6 @@ def train_one(adj_name: str, split: str, seed: int, hp: dict, verbose: bool = Tr
     log = dict(model=mname, adj=adj_name, split=split, seed=seed, hp=hp, n_params=n_params(model),
                best_epoch=best_ep, best_val_mae=best, train_mae_min=float(hist[best_ep]["train_l1_norm"] * np.mean(tr.y_sigma)),   # v najlepšej epoche, min
                train_time_s=round(train_time, 1), epochs_run=len(hist))
-    logs = path("logs")
     if save_test:
         te = WindowDataset(part="test", **kw)
         E = _tensors(te)
@@ -241,18 +239,25 @@ def train_one(adj_name: str, split: str, seed: int, hp: dict, verbose: bool = Tr
         test_mae = [float(np.abs(pt - yt)[:, k][mt[:, k] > 0].mean()) for k in range(len(H))]
         log["test_mae_by_h"] = dict(zip(map(int, H), test_mae))
         msg = f"test MAE h={H.tolist()}: {[round(v, 3) for v in test_mae]}"
+        log_run(tag, log)
     else:
-        # rovnaký názov ako stĺpec `run` v tgcn_tuning.csv: <model>_<matica>[_<zmenené hp>]_<split>_s<seed>
-        diff = [f"{k}{hp[k]:g}" for k in DEFAULTS if hp[k] != DEFAULTS[k]]
-        tag = "_".join([mname, adj_name, *diff, split, f"s{seed}"])
-        logs = logs / "tuning"
         msg = "test sa nečíta (ladenie)"
-    log["history"] = hist
-    logs.mkdir(parents=True, exist_ok=True)
-    with open(logs / f"{tag}.json", "w", encoding="utf-8") as f:
-        json.dump(log, f, indent=1)
     print(f"{tag}: val {best:.3f} (ep {best_ep}), {msg}, {n_params(model)} param., {train_time:.0f}s", flush=True)
     return log
+
+
+def log_run(tag: str, log: dict, file: str = "tgcn_runs.csv") -> None:
+    """Jeden finálny beh -> riadok v results/tables/modely/tgcn_runs.csv (rovnako ako convlstm_runs.csv)."""
+    row = dict(run=tag, model=log["model"], adj=log["adj"], split=log["split"], seed=log["seed"],
+               **{("max_epochs" if k == "epochs" else k): v for k, v in log["hp"].items()},
+               params=log["n_params"], epochs=log["epochs_run"], best_epoch=log["best_epoch"] + 1,
+               train_s=log["train_time_s"], train_mae_min=log["train_mae_min"], val_mae_min=log["best_val_mae"],
+               **{f"test_mae_h{h}": v for h, v in log["test_mae_by_h"].items()})
+    out = path("model_tables") / file
+    df = pd.DataFrame([row])
+    if out.exists():
+        df = pd.concat([pd.read_csv(out), df]).drop_duplicates("run", keep="last")
+    df.to_csv(out, index=False)
 
 
 def main_train() -> None:
@@ -282,7 +287,6 @@ def main_train() -> None:
 # Ostatné hyperparametre (emb_dim, weight decay, batch, patience, L = 24) ostávajú predvolené.
 # Hotové konfigurácie sa pri opätovnom spustení preskočia; --workers N spustí N procesov naraz.
 # Konfigurácia, ktorá diverguje (NaN), sa zapíše s val_mae_min = NaN a ladenie pokračuje ďalšou.
-# Log každej konfigurácie: results/logs/tuning/<run>.json (rovnaký názov ako stĺpec `run` v tabuľke).
 #
 #     python -m src.models.tgcn tune               # výsledok: results/tables/modely/tgcn_tuning.csv
 #     python -m src.models.tgcn tune --workers 3

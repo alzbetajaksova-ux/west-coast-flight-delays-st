@@ -343,7 +343,6 @@ def main_weather() -> None:
 #   Y.npy            [T, 6]    float32 – cieľ: priemerný DepDelay (min, orezaný), 0 tam, kde mask = 0
 #   mask.npy         [T, 6]    uint8   – 1 = platná hodina (>= 3 uskutočnené odlety)
 #   weather_cat.npy  [T, 6]    int8    – 0 Jasno, 1 Dážď slabý, 2 Dážď stredný/silný, 3 Hmla, 4 Sneh
-#   feature_names.json                  – názvy F príznakov a ktoré sa normalizujú
 #   timestamps.csv                      – index -> čas UTC/miestny, časti rozdelení
 #   split.json                          – hlavné rozdelenie + 4 štvrťročné foldy (rozsahy indexov)
 #   scaler.json                         – μ, σ z tréningovej časti každého rozdelenia
@@ -538,25 +537,16 @@ def main_processed() -> None:
         "dow_local": local.day_of_week, "month": idx.month,
     })
     pd.concat([ts, labels], axis=1).to_csv(P / "timestamps.csv", index=False)
-    meta = {
-        "nodes": NODES, "features": FEATURE_NAMES, "normalized": NORMALIZE, "masked_by": MASKED_BY,
-        "weather_categories": cfg["weather_categories"],
-        "shapes": {"X_nodes": list(X.shape), "Y": list(Y.shape), "mask": list(M.shape), "weather_cat": list(C.shape)},
-        "notes": [
-            "X_nodes je nenormalizovaný; normalizuje WindowDataset podľa scaler.json.",
-            "y_lag/del15_share sú 0 tam, kde y_valid = 0; arr_delay_mean je 0, kde n_arr = 0.",
-            "Čas = koniec plánovanej hodiny odletu (CRSDepTime) v UTC; hodina t pokrýva [t, t+1).",
-        ],
-    }
-    with open(P / "feature_names.json", "w", encoding="utf-8") as fh:
-        json.dump(meta, fh, indent=2, ensure_ascii=False)
+    # X_nodes je nenormalizovaný; normalizuje WindowDataset podľa scaler.json (tam je aj poradie príznakov).
+    # y_lag/del15_share sú 0 tam, kde y_valid = 0; arr_delay_mean je 0, kde n_arr = 0.
+    # Čas = koniec plánovanej hodiny odletu (CRSDepTime) v UTC; hodina t pokrýva [t, t+1).
     with open(P / "split.json", "w", encoding="utf-8") as fh:
         json.dump(split, fh, indent=2, ensure_ascii=False)
     with open(P / "scaler.json", "w", encoding="utf-8") as fh:
         json.dump(scaler, fh, indent=2, ensure_ascii=False)
 
     names = cfg["weather_categories"]
-    print("shapes", meta["shapes"])
+    print("shapes", {"X_nodes": list(X.shape), "Y": list(Y.shape), "mask": list(M.shape), "weather_cat": list(C.shape)})
     print("valid hours per node", dict(zip(NODES, M.sum(0).tolist())))
     print("valid airport-hours per category:", {names[c]: int(((C == c) & (M > 0)).sum()) for c in range(5)})
     print("mean Y valid per category:", {names[c]: round(float(Y[(C == c) & (M > 0)].mean()), 2) for c in range(5)})
