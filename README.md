@@ -152,7 +152,7 @@ ConvLSTM je na CPU veľmi pomalý (desiatky sekúnd na dávku); behy išli na GP
 
 **Hlavný výsledok (MAE min, h = 1/3/6, priemer predikcií 3 seedov; hlavný test | foldy Q1–Q4):**
 TGCNSkip `flights` 5,89 / 6,78 / 7,41 | 5,67 / 6,50 / 6,92; ConvLSTM E1 6,35 / 7,05 / 7,51 | 6,16 / 6,80 / 7,22;
-CNN-LSTM E1 (D) 6,43 / 6,86 / 7,39 | 6,31 / 6,68 / 7,10; VARX 6,76 / 7,52 / 8,31 | 6,59 / 7,13 / 7,63.
+CNN-LSTM E1 (D) 6,43 / 6,86 / 7,39 | 6,30 / 6,68 / 7,10; VARX 6,76 / 7,52 / 8,31 | 6,59 / 7,13 / 7,63.
 E2 (počasie mimo letísk) nepomôže ani ConvLSTM, ani CNN-LSTM (H5 sa nepotvrdila).
 
 ## Mriežka, CNN-LSTM a porovnanie modelov (osoba D) – stav: hotové, kapitola 4 v `report/04_cnn_lstm_a_porovnanie.md`
@@ -176,7 +176,7 @@ depth 2, filters 32, latent = units 64, dropout 0,2, lr 0,001 (validačná MAE 6
 ďalším konfiguráciám v poradí (0,01–0,02 min) sú menšie než rozdiely medzi seedmi (0,2–0,3 min).
 
 Foldy Q1–Q4 spolu (8 644 okien, ensemble 3 seedov, MAE min, h = 1/3/6): E1 6,30 / 6,68 / 7,10; E2 6,50 / 6,79 / 7,15;
-VARX 6,58 / 7,13 / 7,63.
+VARX 6,59 / 7,13 / 7,63.
 
 `compare` zapíše do `results/tables/D/`: `D_porovnanie.csv` (MAE/RMSE s 95 % CI po horizontoch), `D_porovnanie_pocasie.csv`,
 `D_porovnanie_letiska.csv`, `D_rozdiely.csv` (ΔMAE s bootstrapom a Diebold–Mariano), `D_modely.csv` (parametre, čas),
@@ -210,8 +210,10 @@ src/models/convlstm/  ConvLSTM (Keras, mriežka od D), tréning a ladenie       
 src/grid/, src/models/cnn_lstm/                                            (D)
 notebooks/         01_temporal.ipynb (A), 02_spatial.ipynb (B), 03_convlstm_gpu.ipynb (C, beh ConvLSTM na Kaggli)
 results/           preds_*.npz (baseline: preds_<model>_<split>; modely: preds_<model>_<variant>_<split>_s<seed>)
-                   tables/A|B|C, figures/A|B|C, logs/C (priebeh každého tréningu)
+                   tables/A|B|C|D, figures/A|B|C, logs/C (priebeh každého tréningu)
 report/            01_data_a_casova_analyza.md (A), 02_priestorova_analyza_a_zavery.md (B),
-                   03_tgcn_a_convlstm.md (C; na začiatku mapa sekcia -> tabuľky/obrázky)
+                   03_tgcn_a_convlstm.md (C; na začiatku mapa sekcia -> tabuľky/obrázky),
+                   04_cnn_lstm_a_porovnanie.md (D), 05_zaver.md (B, D)
+docs/              rozdelenie práce a stav projektu (PDF), pokyny pre osobu C
 requirements.txt   presné verzie knižníc pre celý projekt (Python 3.11, Windows, CPU)
 ```

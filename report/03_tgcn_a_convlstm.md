@@ -5,9 +5,9 @@ reprodukovateľné príkazmi na konci kapitoly; tabuľky sú v `results/tables/C
 v `results/figures/C/`, predikcie v `results/preds_<model>_<matica>_<split>_s<seed>.npz`, priebeh tréningu
 v `results/logs/C/`.*
 
-> **Stav kapitoly (pracovná verzia, 4. 12. 2026):** hotové 3.1–3.12 – formulácia, hodnotenie, TGCN
+> **Stav kapitoly (5. 12. 2026):** hotové 3.1–3.12 – formulácia, hodnotenie, TGCN
 > (48 behov + 12 ladiacich), ConvLSTM (30 behov + 24 ladiacich na GPU), porovnanie s CNN-LSTM od D,
-> podhodnocovanie. Na kontrolu ostatnými členmi.
+> podhodnocovanie. Skontrolované: D (PR #4, #6), B (3.6 a verdikty H1–H4, kapitola 5).
 
 Kapitoly 1 a 2 opísali dáta, ich časovú a priestorovú štruktúru a sformulovali hypotézy H1–H8.
 Táto kapitola **definuje predikčnú úlohu, spoločný spôsob hodnotenia všetkých modelov a prvé dva
@@ -545,7 +545,7 @@ sa tým nemení.
 | **TGCNSkip `flights`** | graf | 12 635 | **5,89 / 6,78 / 7,41** | **5,67 / 6,50 / 6,92** |
 | ConvLSTM E1 | mriežka | 381 155 | 6,35 / 7,05 / 7,51 | 6,16 / 6,80 / 7,22 |
 | ConvLSTM E2 ¹ | mriežka | 221 635 | 6,51 / 7,09 / 7,65 | 6,30 / 6,82 / 7,18 |
-| CNN-LSTM E1 (D) | mriežka | 92 178 | 6,43 / 6,86 / 7,39 | 6,31 / 6,68 / 7,10 |
+| CNN-LSTM E1 (D) | mriežka | 92 178 | 6,43 / 6,86 / 7,39 | 6,30 / 6,68 / 7,10 |
 | CNN-LSTM E2 (D) | mriežka | 94 770 | 6,74 / 7,10 / 7,66 | 6,50 / 6,79 / 7,15 |
 
 ¹ Pre ConvLSTM vyhrali v ladení (3.10) pre E1 a E2 **iné konfigurácie**: E1 2 vrstvy, 32 filtrov,
@@ -664,7 +664,7 @@ dlhšie, ako ho okno L vidí na letiskách. Pre 6 letísk a horizont do 6 h je g
 **Otvorené body**
 
 * Do záverečnej kapitoly (B + D): H1, H5 (nepotvrdená pre oba mriežkové modely), H6; bias ako
-  vlastnosť stratovej funkcie (3.7).
+  vlastnosť stratovej funkcie (3.7) – **uzavreté v kapitole 5** (5.3, 5.4).
 * Diebold–Mariano na foldoch spája časové rady cez hranice Q1–Q4 (pri lagu ≤ 6 h ide o zanedbateľný
   počet párov, ale treba to uviesť).
 
@@ -675,15 +675,15 @@ dlhšie, ako ho okno L vidí na letiskách. Pre 6 letísk a horizont do 6 h je g
 | D | `X_grid.npy` (E1, E2) + `scaler_grid.json`, popis kanálov | ConvLSTM (3.10) – **hotové** |
 | D | dohoda o ladení: 12 konfigurácií, 1 seed, výber na validácii | férové porovnanie – **hotové** (3.3, 3.10) |
 | D | názvy predikcií `preds_cnnlstm_<variant>_<split>_s<seed>.npz` | `run_c` ich načíta – **hotové** |
-| D | spoločné vysvetlenie podhodnocovania | 3.7, záver |
-| B | kontrola 3.6 – či sme H2–H4 overili tak, ako boli myslené | záverečná kapitola |
+| D | spoločné vysvetlenie podhodnocovania | **hotové** (3.7, 4.7, 5.4) |
+| B | kontrola 3.6 – či sme H2–H4 overili tak, ako boli myslené | **hotové** (kapitola 5) |
 
 | Kto | Čo od nás potrebuje | Stav |
 |---|---|---|
 | D | `src/eval/` (porovnanie, DM, bootstrap) a formát/názvy súborov | hotové |
 | D | `preds_tgcn*`, `preds_convlstm*` na hlavnom rozdelení aj foldoch | hotové |
 | B + D | výsledky k hypotézam H1–H8 | 3.6–3.8 hotové |
-| všetci | kapitola Formulácia problému (3.1) | hotové, na kontrolu |
+| všetci | kapitola Formulácia problému (3.1) | hotové, skontrolované D (PR #4) |
 
 ---
 

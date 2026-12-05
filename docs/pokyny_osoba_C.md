@@ -1,6 +1,6 @@
 # Pokyny pre osobu C – fáza 2 (TGCN ladenie, ConvLSTM)
 
-*Stav k 3. 12. 2026. Nadväzuje na dokument „Stav projektu a ďalšie kroky – počasie vs. meškanie letov“ (PDF v koreňovom priečinku repozitára), kroky 4–9.*
+*Stav k 3. 12. 2026. Nadväzuje na dokument „Stav projektu a ďalšie kroky – počasie vs. meškanie letov“ (PDF v priečinku `docs/`), kroky 4–9.*
 
 ## Čo sa zmenilo v `main` (PR #3)
 
