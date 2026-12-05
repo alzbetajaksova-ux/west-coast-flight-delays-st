@@ -11,11 +11,16 @@ uvedené číslom, odkazom na graf alebo tabuľku a vetou o tom, čo z neho plyn
 
 ## 1.1 Zdroje dát a rozsah
 
+*Tabuľka 1.1: Zdrojové dáta a ich rozsah po filtri na 6 letísk.*
+
 | Dataset | Rozsah | Po filtri na náš problém |
 |---|---|---|
 | `WeatherEvents_Jan2016-Dec2022.csv` | 8 627 181 udalostí počasia, celé USA, 2016–2022, čas v UTC | 16 761 udalostí na 6 letiskách (2 143 v roku 2018); 803 177 udalostí z 227 staníc v mriežke regiónu |
 | `2018_flights_on_time.csv` | 7 206 195 letov (BTS On-Time), 1. 1.–31. 12. 2018, 109 stĺpcov, čas miestny | 1 323 693 letov so štartom alebo cieľom na 6 letiskách; 745 226 odletov; 166 789 letov priamo medzi nimi |
 | `airports_lookup.csv` | súradnice letísk (IATA) | 6 letísk SEA, PDX, SFO, SJC, LAX, SAN |
+
+Lety pochádzajú z databázy BTS Airline On-Time Performance [2], udalosti počasia (záznamy meteostaníc,
+ktoré pokrývajú celé USA) z datasetu Moosavi a kol. [17].
 
 Jediný rok, ktorý pokrývajú oba datasety, je **2018**. Na ňom beží celá analýza meškaní, cieľ aj
 modely. Počasie z rokov 2016–2022 slúži iba ako kontext na posúdenie, či bol rok 2018 typický (1.6).
@@ -71,7 +76,7 @@ vlastnú meteostanicu (KSEA … KSAN) vzdialenú od súradníc letiska najviac 2
 * Lety z večera 31. 12. miestneho času patria v UTC do roku 2019 (538 odletov), preto vypadnú.
   Začiatok 1. 1. UTC zase zodpovedá večeru 31. 12. 2017, z ktorého lety nemáme.
 
-**Súbory v `data/processed/`:**
+*Tabuľka 1.2: Súbory dátového kontraktu v `data/processed/`.*
 
 | Súbor | Tvar | Obsah |
 |---|---|---|
@@ -101,7 +106,9 @@ funguje priamo ako PyTorch `Dataset` a pre Keras má metódu `as_arrays()`.
 
 ## 1.3 Obsah a charakteristiky
 
-**Rozdelenie meškania je silne šikmé** (`A1_depdelay_rozdelenie.png`, `A1_depdelay_statistiky.csv`).
+**Rozdelenie meškania je silne šikmé** (obr. 1.1, `A1_depdelay_statistiky.csv`).
+
+*Tabuľka 1.3: Opisné štatistiky meškania odletov `DepDelay` v roku 2018.*
 
 | Štatistika | Hodnota |
 |---|---|
@@ -115,6 +122,10 @@ funguje priamo ako PyTorch `Dataset` a pre Keras má metódu `as_arrays()`.
 Lety meškajúce viac ako 60 min (5,2 %) tvoria **57 % všetkých minút meškania**. Priemer je preto
 ťahaný chvostom, a preto *y* orezávame a vedľa MAE uvádzame aj RMSE, ktoré chvost penalizuje viac.
 
+![Obrázok 1.1](../results/figures/A/A1_depdelay_rozdelenie.png)
+
+*Obrázok 1.1: Rozdelenie meškania odletov `DepDelay` v roku 2018 (6 letísk).*
+
 **Letiská sa líšia úrovňou aj šumom** (`A1_depdelay_po_letiskach.csv`, `A1_hodinovy_ciel.csv`).
 SFO má najvyššie priemerné meškanie (10,9 min, 20,6 % letov > 15 min), PDX najnižšie (4,4 min). Medián
 počtu odletov v platnej hodine je 31 v LAX, ale iba 9 v PDX a SJC. Hodinový cieľ malých letísk je
@@ -122,15 +133,25 @@ preto priemerom z menšieho počtu letov a je zašumenejší. *Pre modely:* chyb
 líšiť aj bez vplyvu počasia, preto ju hodnotíme po letiskách.
 
 **Hodinový cieľ** má priemer 7,3 min, medián 4,2 min, smerodajnú odchýlku 12,5 min a šikmosť 2,7
-(`A1_hodinovy_ciel.png`). Priemerovaním v rámci hodiny sa šikmosť znížila z 9,8 na 2,7, no cieľ je
+(obr. 1.2). Priemerovaním v rámci hodiny sa šikmosť znížila z 9,8 na 2,7, no cieľ je
 stále výrazne nesymetrický.
 
-**Zrušené lety** (`A1_zrusene_lety.png`): 0,90 % odletov, najviac v SFO (1,37 %). Tretina zrušení
+![Obrázok 1.2](../results/figures/A/A1_hodinovy_ciel.png)
+
+*Obrázok 1.2: Rozdelenie hodinového cieľa *y* – priemerného meškania odletov v hodine.*
+
+**Zrušené lety** (obr. 1.3): 0,90 % odletov, najviac v SFO (1,37 %). Tretina zrušení
 (33,7 %) má ako príčinu počasie. V SFO je to 907 z 2 409 zrušení, čo je jasný signál, že dážď a hmla
 v SFO zasahujú do prevádzky.
 
-**Počasie spôsobuje meškanie hlavne nepriamo** (`A1_priciny_meskania.png`). Z minút meškania
+![Obrázok 1.3](../results/figures/A/A1_zrusene_lety.png)
+
+*Obrázok 1.3: Zrušené odlety v roku 2018.*
+
+**Počasie spôsobuje meškanie hlavne nepriamo** (obr. 1.4). Z minút meškania
 pripadá na príčiny:
+
+*Tabuľka 1.4: Podiel minút meškania podľa príčiny (štatistika BTS).*
 
 | Príčina | Podiel minút |
 |---|---|
@@ -144,15 +165,23 @@ prevažne ako NAS (obmedzená kapacita dráh) a následne ako meškajúce lietad
 `WeatherDelay` by vplyv počasia výrazne podcenil. Užitočné sú príznaky prenosu, napríklad meškanie
 príletov, ktoré je v `X_nodes` zahrnuté, a graf letov medzi letiskami, ktorý pripravuje B.
 
-**Udalosti počasia** (`A1_udalosti_pocasia.png`, `A1_trvanie_udalosti.csv`): medián trvania je
+![Obrázok 1.4](../results/figures/A/A1_priciny_meskania.png)
+
+*Obrázok 1.4: Príčiny meškania podľa štatistiky BTS (podiel minút meškania).*
+
+**Udalosti počasia** (obr. 1.5, `A1_trvanie_udalosti.csv`): medián trvania je
 1,0 h a 90. percentil 4 h. Krok 1 hodina teda zodpovedá dĺžke typickej udalosti. V roku 2018 je
 v platných hodinách 36 205 hodín Jasna, 2 660 slabého dažďa, 301 stredného/silného dažďa, 1 698 hmly a
 61 snehu (`A1_hodiny_kategorii_2018.csv`). Sneh sa vyskytuje iba v SEA a PDX a takmer výlučne vo
 februári. Hmla dominuje v LAX (581 platných hodín, viac ako dážď), dážď v SEA a PDX.
 
+![Obrázok 1.5](../results/figures/A/A1_udalosti_pocasia.png)
+
+*Obrázok 1.5: Vľavo trvanie udalostí počasia na 6 letiskách (2016–2022), vpravo podiel platných hodín s počasím podľa letiska (2018).*
+
 ## 1.4 Časové vlastnosti
 
-**Denný profil** (`A2_profily.png`, vľavo hore): meškanie počas dňa narastá z −1,3 min o 5:00
+**Denný profil** (obr. 1.6, vľavo hore): meškanie počas dňa narastá z −1,3 min o 5:00
 miestneho času na maximum 11,9 min o 13:00 a vysoké ostáva až do večera. Ráno lietadlá štartujú
 „čisté“, počas dňa sa meškanie prenáša z letu na let, čo zodpovedá 41 % podielu meškajúceho
 lietadla. *Pre modely:* hodina dňa je najsilnejší deterministický prediktor, preto je v príznakoch
@@ -163,18 +192,26 @@ Rozdiel cez týždeň (4,7 min) je porovnateľný s efektom slabého dažďa.
 
 **Ročný profil 2018** (`A2_mesacny_profil.csv`): priemer klesá od 12,9 min v auguste po 4,8 min
 v septembri. Najhorší mesiac (august) je zároveň takmer bez počasia na našich letiskách
-(`A2_profily.png`, vpravo dole). Letné meškanie má teda iný pôvod než miestne počasie: vyťaženosť
+(obr. 1.6, vpravo dole). Letné meškanie má teda iný pôvod než miestne počasie: vyťaženosť
 siete a prenos z iných častí USA. Mesiace s najviac počasím (január, marec, november) nemajú
 najvyššie meškanie. *Pre modely:* sezónny priemer meškania sa nedá vysvetliť miestnym počasím, takže
 modely sa ho nemôžu naučiť iba z príznakov počasia. Pri porovnaní po kategóriách je preto dôležitá aj
 anomália voči sezónnemu profilu.
 
-**Denné rady** (`A2_denne_rady.png`, `A2_najhorsie_dni.csv`): najhoršie dni sú epizodické a väčšinou
+![Obrázok 1.6](../results/figures/A/A2_profily.png)
+
+*Obrázok 1.6: Denný, týždenný a ročný profil meškania odletov a počasia (2018).*
+
+**Denné rady** (obr. 1.7, `A2_najhorsie_dni.csv`): najhoršie dni sú epizodické a väčšinou
 sprevádzané počasím. SEA 20. 11. 2018 mala priemer 126,7 min pri 13 hodinách počasia a SFO 6. 4.
 56,9 min pri 23 hodinách počasia. SFO 14. 8. (43,1 min) však bola bez počasia, čo potvrdzuje, že
 nie všetky extrémy vysvetlí počasie.
 
-**Autokorelácia** (`A2_acf_pacf.png`, `A2_acf_stacionarita.csv`):
+![Obrázok 1.7](../results/figures/A/A2_denne_rady.png)
+
+*Obrázok 1.7: Denný priemer meškania odletov po letiskách v roku 2018.*
+
+**Autokorelácia** (obr. 1.8, `A2_acf_stacionarita.csv`):
 
 * ACF hodinového *y* pri posune 1 h je v priemere 0,45, od 0,18 v PDX po 0,71 v SFO. Pri malých
   letiskách prevláda šum z malého počtu letov.
@@ -189,7 +226,11 @@ nie všetky extrémy vysvetlí počasie.
 v oblasti, kde krátka pamäť ešte existuje (ACF anomálie 0,42 → 0,23), takže prínos histórie by mal
 s horizontom klesať.
 
-**Stacionarita** dennej rady: ADF zamieta jednotkový koreň na všetkých letiskách (p ≤ 0,021). KPSS
+![Obrázok 1.8](../results/figures/A/A2_acf_pacf.png)
+
+*Obrázok 1.8: Autokorelačná (ACF) a parciálna autokorelačná funkcia (PACF) hodinového cieľa.*
+
+**Stacionarita** dennej rady: ADF [6] zamieta jednotkový koreň na všetkých letiskách (p ≤ 0,021). KPSS [15]
 nezamieta stacionaritu okrem SEA (p = 0,01) a hraničného PDX (p = 0,07). Rada je stacionárna okolo
 sezónneho profilu, bez trendu. Výnimkou je SEA, ktorú ovplyvňujú novembrové extrémy. Normalizácia
 μ, σ z tréningu je preto oprávnená, ale test (november–december) má o niečo inú úroveň než tréning
@@ -197,8 +238,10 @@ sezónneho profilu, bez trendu. Výnimkou je SEA, ktorú ovplyvňujú novembrov�
 
 ## 1.5 Vplyv počasia v čase
 
-**Meškanie podľa kategórie počasia** (`A3_pocasie_vs_meskanie.png`, `A3_meskanie_podla_kategorie.csv`;
+**Meškanie podľa kategórie počasia** (obr. 1.9, `A3_meskanie_podla_kategorie.csv`;
 anomália = *y* mínus priemer letisko × hodina × deň v týždni):
+
+*Tabuľka 1.5: Meškanie podľa kategórie počasia v platných letisko-hodinách 2018 (min).*
 
 | Kategória | Platných hodín | Priemer *y* (95 % CI) | Medián | Anomália |
 |---|---|---|---|---|
@@ -212,7 +255,11 @@ Poradie od Jasna po silný dážď platí aj pre anomáliu, takže nejde iba o t
 v rušnejších hodinách. Interval pre sneh je pri 61 hodinách široký (±3 min), a preto závery o snehu
 treba formulovať opatrne.
 
-**Účinok počasia je silne lokálny** (stredný panel obrázka A3):
+![Obrázok 1.9](../results/figures/A/A3_pocasie_vs_meskanie.png)
+
+*Obrázok 1.9: Meškanie podľa kategórie počasia: celkovo (vľavo), anomália po letiskách (v strede) a podľa sezóny a dennej doby (vpravo).*
+
+**Účinok počasia je silne lokálny** (obr. 1.9, stredný panel):
 
 * SFO: dážď stredný/silný +20,4 min (68 h), dážď slabý +13,7 min. Priemer pri akomkoľvek daždi je
   26,3 min oproti 9,1 min za jasna. Dôvodom sú paralelné dráhy SFO, ktoré pri zlom počasí znižujú
@@ -226,7 +273,7 @@ treba formulovať opatrne.
 príznaky počasia na úrovni uzla a parametre, ktoré sa môžu líšiť medzi letiskami. Najťažšie
 predikovateľné kombinácie sú dážď v SFO a hmla v SEA (hypotézy pre C a D).
 
-**Sezóna a denná doba** (pravý panel, `A3_kategoria_x_doba_x_sezona.csv`):
+**Sezóna a denná doba** (obr. 1.9, pravý panel, `A3_kategoria_x_doba_x_sezona.csv`):
 
 * Silný dážď má na jar a na jeseň dopoludnia a večer anomáliu +14 až +20 min. V zime je jeho účinok
   oveľa menší (+2 až +11 min), hoci zimného dažďa je najviac. Neočakávaný dážď mimo zimy teda
@@ -237,7 +284,7 @@ predikovateľné kombinácie sú dážď v SFO a hmla v SEA (hypotézy pre C a D
 *Pre modely:* účinok počasia závisí od sezóny a dennej doby, preto sú príznaky času a počasia vo
 vstupe spolu a nelineárny model ich môže kombinovať.
 
-**Nábeh a doznievanie** (`A3_event_study.png`, `A3_event_study.csv`). Epizóda počasia je súvislý úsek
+**Nábeh a doznievanie** (obr. 1.10, `A3_event_study.csv`). Epizóda počasia je súvislý úsek
 hodín s udalosťou; medzery do 1 h sa spájajú. Anomália sa počíta voči začiatku a koncu epizódy:
 
 * Pri silnom daždi anomália po začiatku narastá postupne: +2,8 min po 1 h, +5,8 po 2 h, +8,3 po 4 h.
@@ -247,9 +294,17 @@ hodín s udalosťou; medzery do 1 h sa spájajú. Anomália sa počíta voči za
   približne za 3 h.
 * Snehových epizód s platnými hodinami je iba 13, takže pre sneh tento odhad nie je spoľahlivý.
 
-**Korelácia s posunom** (`A3_korelacia_s_posunom.png`): korelácia počasia v čase *t* s anomáliou
+![Obrázok 1.10](../results/figures/A/A3_event_study.png)
+
+*Obrázok 1.10: Anomália meškania okolo začiatku a konca epizódy počasia.*
+
+**Korelácia s posunom** (obr. 1.11): korelácia počasia v čase *t* s anomáliou
 v čase *t + k* je na SEA a SFO vyššia pri *k* = 3 h ako pri *k* = 0 (SEA 0,131 vs. 0,104; SFO 0,229
 vs. 0,214). Na PDX a SJC je pri všetkých posunoch pod 0,06.
+
+![Obrázok 1.11](../results/figures/A/A3_korelacia_s_posunom.png)
+
+*Obrázok 1.11: Korelácia počasia v čase *t* s anomáliou meškania v čase *t + k*.*
 
 *Pre modely:* **počasie pozorované do času T obsahuje informáciu o meškaní v T+1 až T+3 h**, pretože
 účinok sa kumuluje a doznieva 3–4 h. Predikcia iba z minulého počasia (bez „oracle“ počasia v T+h)
@@ -257,14 +312,14 @@ má preto zmysel. Pre h = 6 h však bude signál počasia slabší.
 
 ## 1.6 Je rok 2018 typický?
 
-(`A4_typickost_2018.png`, `A4_udalosti_po_rokoch.csv`, `A4_typickost_2018_mesiace.csv`)
+(obr. 1.12, `A4_udalosti_po_rokoch.csv`, `A4_typickost_2018_mesiace.csv`)
 
 * Rok 2018 mal na 6 letiskách **2 143 udalostí počasia, o 12 % menej** ako priemer ostatných rokov
   (2 436).
 * Pre SEA a PDX bol 2018 najsuchší zo všetkých 7 rokov (poradie 7/7). SJC bola mierne nad priemerom
   (1,13 × priemer).
-* Sezónny tvar je v 2018 rovnaký ako v ostatných rokoch: január má za 7 rokov 2 530 udalostí, júl
-  318. Z 72 mesačných hodnôt (6 letísk × 12 mesiacov) má iba 6 odchýlku |z| > 2:
+* Sezónny tvar je v 2018 rovnaký ako v ostatných rokoch: január má za 7 rokov 2 530 udalostí, júl 318.
+  Z 72 mesačných hodnôt (6 letísk × 12 mesiacov) má iba 6 odchýlku |z| > 2:
   * menej udalostí: SEA február (42 vs. 81) a máj (11 vs. 41),
   * viac udalostí: SJC november (57 vs. 25, z = 4,7), SFO november (49 vs. 24), LAX október (40 vs. 20).
 
@@ -273,6 +328,10 @@ má preto zmysel. Pre h = 6 h však bude signál počasia slabší.
 (618 h slabého a 113 h silného), čo je pre porovnanie modelov výhodné. Zistenia o daždi v SFO a SJC
 sú však založené na nadpriemerne daždivom testovacom období.
 
+![Obrázok 1.12](../results/figures/A/A4_typickost_2018.png)
+
+*Obrázok 1.12: Udalosti počasia v roku 2018 v porovnaní s rokmi 2016–2022.*
+
 ## 1.7 Rozdelenie dát a počasie v ňom
 
 (`A4_kategorie_v_rozdeleniach.csv`, `A4_rozdelenia_datumy.csv`)
@@ -280,7 +339,7 @@ sú však založené na nadpriemerne daždivom testovacom období.
 Medzi časťami je **medzera 30 h** (L + max H), aby sa okná neprekrývali. Medzera sa odreže z tréningu
 alebo validácie, nikdy z testu.
 
-**Hlavné rozdelenie:**
+*Tabuľka 1.6: Hlavné rozdelenie dát.*
 
 | Časť | Obdobie (UTC) | Platných letisko-hodín |
 |---|---|---|
@@ -302,7 +361,9 @@ obsahuje aj neskoršie mesiace.
 ## 1.8 Baseline modely
 
 (`src/baselines/`; predikcie `results/preds_<model>_<split>.npz` vo formáte dátového kontraktu,
-metriky `baseline_*.csv`, obrázok `A5_baseline.png`)
+metriky `baseline_*.csv`, obr. 1.13)
+
+*Tabuľka 1.7: Baseline modely.*
 
 | Model | Opis |
 |---|---|
@@ -311,10 +372,10 @@ metriky `baseline_*.csv`, obrázok `A5_baseline.png`)
 | sezónny + AR(1) | sezónny priemer + posledná odchýlka × φ_h; φ = 0,41 / 0,33 / 0,24 pre h = 1 / 3 / 6, odhadnuté na tréningu |
 | lineárny VARX | Ridge regresia z celého normalizovaného okna 24 × 6 × 22 na 3 × 6 výstupov; α vybrané na validácii, prefit na tréning + validácia |
 
-Lineárny VARX je klasický lineárny model priestorovo-časovej autoregresie z prednášok s exogénnymi
+Lineárny VARX je klasický lineárny model priestorovo-časovej autoregresie z prednášok [24] s exogénnymi
 vstupmi počasia. Slúži ako referencia, ktorú by mali neurónové modely prekonať.
 
-**Hlavný test (november–december), MAE v minútach (95 % blokový bootstrap po dňoch):**
+*Tabuľka 1.8: Baseline modely na hlavnom teste (november–december), MAE v minútach, v zátvorke 95 % blokový bootstrap po dňoch [14].*
 
 | Model | h = 1 | h = 3 | h = 6 | RMSE h = 1 |
 |---|---|---|---|---|
@@ -323,7 +384,7 @@ vstupmi počasia. Slúži ako referencia, ktorú by mali neurónové modely prek
 | sezónny + AR(1) | 7,53 (7,0–8,2) | 7,88 | **8,19** | 11,36 |
 | lineárny VARX | **6,76** (6,3–7,3) | **7,52** | 8,31 | **10,15** |
 
-**MAE podľa počasia, h = 1, spojené 4 foldy:**
+*Tabuľka 1.9: MAE baseline modelov podľa počasia (min), h = 1, spojené 4 foldy.*
 
 | Kategória (n hodín) | persistence | sezónny | sez. + AR(1) | VARX |
 |---|---|---|---|---|
@@ -332,6 +393,10 @@ vstupmi počasia. Slúži ako referencia, ktorú by mali neurónové modely prek
 | Hmla (1 657) | 8,49 | 9,16 | 7,82 | **7,45** |
 | Sneh (61) | 11,34 | 10,01 | 9,10 | **8,85** |
 | Dážď stredný/silný (301) | 12,16 | 13,55 | 10,80 | **9,02** |
+
+![Obrázok 1.13](../results/figures/A/A5_baseline.png)
+
+*Obrázok 1.13: Baseline modely: MAE na hlavnom teste podľa horizontu (vľavo) a podľa počasia pri h = 1 na spojených 4 foldoch (vpravo), 95 % CI.*
 
 Závery z baseline modelov:
 

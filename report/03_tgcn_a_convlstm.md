@@ -5,10 +5,6 @@ reprodukovateľné príkazmi na konci kapitoly; tabuľky sú v `results/tables/C
 v `results/figures/C/`, predikcie v `results/preds_<model>_<matica>_<split>_s<seed>.npz`, priebeh tréningu
 v `results/logs/C/`.*
 
-> **Stav kapitoly (5. 12. 2026):** hotové 3.1–3.12 – formulácia, hodnotenie, TGCN
-> (48 behov + 12 ladiacich), ConvLSTM (30 behov + 24 ladiacich na GPU), porovnanie s CNN-LSTM od D,
-> podhodnocovanie. Skontrolované: D (PR #4, #6), B (3.6 a verdikty H1–H4, kapitola 5).
-
 Kapitoly 1 a 2 opísali dáta, ich časovú a priestorovú štruktúru a sformulovali hypotézy H1–H8.
 Táto kapitola **definuje predikčnú úlohu, spoločný spôsob hodnotenia všetkých modelov a prvé dva
 modely – TGCN (graf letísk) a ConvLSTM (mriežka)** – a overuje, ktoré hypotézy z analýzy platia.
@@ -19,19 +15,21 @@ Každé zistenie má číslo, 95 % interval a odkaz na tabuľku.
 Tabuľky sú v `results/tables/C/`, obrázky v `results/figures/C/`. Prefix tabuľky `C_main_` = hlavný test
 (nov–dec), `C_folds_` = 4 štvrťročné foldy spolu; `tgcn` = štandardný TGCN, `tgcnskip` = variant 3.5.
 
+*Tabuľka 3.1: Mapa kapitoly: sekcie, tabuľky, obrázky a kód.*
+
 | Sekcia | Obsah | Tabuľky | Obrázky | Kód |
 |---|---|---|---|---|
 | 3.1 | formulácia problému | – (čísla z kap. 1 a 2) | – | – |
 | 3.2 | spoločné hodnotenie | – | – | `src/eval/compare.py` |
 | 3.3 | TGCN: architektúra, tréning, ladenie | `tgcn_tuning` | – | `src/models/tgcn/model.py`, `train.py`, `tune.py` |
-| 3.4 | TGCN vs. baseline, stabilita seedov | `C_main_by_horizon`, `C_main_seeds`, `C_main_vs_baseline` | C1, C6 | `src/eval/run_c.py` |
-| 3.5 | oversmoothing, TGCNSkip | `C_main_skip_vs_tgcn`, `C_main_graf_vs_identity` | C2 | `TGCNSkip` v `model.py` |
-| 3.6 | hypotézy H2–H4, H7, H8 | `C_main_<tgcn\|tgcnskip>_H2_matice`, `…_H3_ablacia`, `…_H4_SFO_dazd` | C2b | `run_c.py` |
-| 3.7 | po počasí a letiskách, príklad SFO, podhodnocovanie | `C_main_by_weather`, `C_main_by_airport`, `C_main_by_horizon` (stĺpec `bias`) | C4, C5 | – |
-| 3.8 | foldy, sneh | `C_folds_by_horizon`, `C_folds_by_weather`, `C_folds_by_airport`, `C_folds_seeds`, `C_folds_vs_baseline`, `C_folds_tgcnskip_H3_ablacia`, `C_folds_tgcnskip_H4_SFO_dazd` | C1 vpravo, C3 | – |
+| 3.4 | TGCN vs. baseline, stabilita seedov | `C_main_by_horizon`, `C_main_seeds`, `C_main_vs_baseline` | obr. 3.1, 3.2 | `src/eval/run_c.py` |
+| 3.5 | oversmoothing, TGCNSkip | `C_main_skip_vs_tgcn`, `C_main_graf_vs_identity` | obr. 3.3 | `TGCNSkip` v `model.py` |
+| 3.6 | hypotézy H2–H4, H7, H8 | `C_main_<tgcn\|tgcnskip>_H2_matice`, `…_H3_ablacia`, `…_H4_SFO_dazd` | obr. 3.3b | `run_c.py` |
+| 3.7 | po počasí a letiskách, príklad SFO, podhodnocovanie | `C_main_by_weather`, `C_main_by_airport`, `C_main_by_horizon` (stĺpec `bias`) | obr. 3.4, 3.5 | – |
+| 3.8 | foldy, sneh | `C_folds_by_horizon`, `C_folds_by_weather`, `C_folds_by_airport`, `C_folds_seeds`, `C_folds_vs_baseline`, `C_folds_tgcnskip_H3_ablacia`, `C_folds_tgcnskip_H4_SFO_dazd` | obr. 3.1 vpravo, 3.6 | – |
 | 3.9 | výhody a obmedzenia TGCN | – | – | – |
 | 3.10 | ConvLSTM: architektúra, ladenie | `convlstm_tuning`, `convlstm_runs` | – | `src/models/convlstm/model.py`, `train.py`, `tune.py` |
-| 3.11 | ConvLSTM vs. TGCN vs. CNN-LSTM, E1 vs. E2 (H5) | `C_main_by_horizon`, `C_folds_by_horizon`, `C_folds_by_weather`, `C_folds_by_airport`, `C_*_seeds` | C5 | `run_c.py`, `figures_c.py` |
+| 3.11 | ConvLSTM vs. TGCN vs. CNN-LSTM, E1 vs. E2 (H5) | `C_main_by_horizon`, `C_folds_by_horizon`, `C_folds_by_weather`, `C_folds_by_airport`, `C_*_seeds` | obr. 3.5 | `run_c.py`, `figures_c.py` |
 | 3.12 | graf vs. mriežka, otvorené body | – | – | – |
 
 Stĺpce tabuliek: `n` = počet platných letisko-hodín, `MAE_lo/hi` = 95 % CI; v párových tabuľkách
@@ -105,12 +103,14 @@ nečíta.
 Hodnotiaci modul je spoločný pre C aj D. Okrem metrík od A (MAE, RMSE, n, bootstrap CI) pridáva to,
 čo treba na **porovnanie dvoch modelov**:
 
+*Tabuľka 3.2: Funkcie spoločného hodnotiaceho modulu `src/eval/compare.py`.*
+
 | Funkcia | Čo robí |
 |---|---|
 | `align(...)` | zarovná predikcie na spoločné t0 a overí, že y_true a maska sú rovnaké |
 | `average_seeds(...)` | priemer predikcií z 3 behov (seedov) toho istého modelu |
-| `paired_bootstrap(...)` | ΔMAE = A − B s 95 % CI; párový blokový bootstrap po dňoch (oba modely na rovnakých dňoch); funguje aj na nesúvislých podmnožinách (kategória, letisko) |
-| `diebold_mariano(...)` | DM test rovnakej presnosti na rade d<sub>t</sub> = priemer cez platné letiská \|e<sub>A</sub>\| − \|e<sub>B</sub>\|; Newey–West rozptyl s oneskorením max(h − 1, ⌊T<sup>1/3</sup>⌋), korekcia Harvey–Leybourne–Newbold, t-rozdelenie |
+| `paired_bootstrap(...)` | ΔMAE = A − B s 95 % CI; párový blokový bootstrap po dňoch [14] (oba modely na rovnakých dňoch); funguje aj na nesúvislých podmnožinách (kategória, letisko) |
+| `diebold_mariano(...)` | DM test rovnakej presnosti [7] na rade d<sub>t</sub> = priemer cez platné letiská \|e<sub>A</sub>\| − \|e<sub>B</sub>\|; Newey–West [19] rozptyl s oneskorením max(h − 1, ⌊T<sup>1/3</sup>⌋), korekcia Harvey–Leybourne–Newbold [9], t-rozdelenie |
 | `cell_mask`, `weather_at` | výber buniek podľa horizontu, kategórie, letiska alebo počasia na *inom* letisku (H4) |
 | `pairwise_table` | tabuľka dvojíc: ΔMAE, CI, p<sub>boot</sub>, DM, p<sub>DM</sub> |
 
@@ -127,9 +127,9 @@ Pri modeloch s 3 seedmi uvádzame (a) **priemer ± sm. odchýlku MAE cez seedy**
 
 ## 3.3 TGCN: ako pracuje s priestorom a časom
 
-(`src/models/tgcn/model.py`, PyTorch Geometric Temporal 0.56, trieda `TGCN`; Zhao et al., 2019)
+(`src/models/tgcn/model.py`, PyTorch Geometric Temporal 0.56 [21] nad PyTorch [20], trieda `TGCN`; Zhao a kol. [23])
 
-TGCN spája **grafovú konvolúciu** (priestor, prednáška 04 – matica váh W) s **GRU** (čas, prednáška 07).
+TGCN spája **grafovú konvolúciu** [13] (priestor, prednáška 04 [24] – matica váh W) s **GRU** [3] (čas, prednáška 07).
 Letiská sú uzly grafu, hrany určuje matica susednosti A od B (2.1). V každom z L = 24 krokov:
 
   GCN(X, A) = D̂<sup>−1/2</sup>(A + I)D̂<sup>−1/2</sup> X Θ  
@@ -148,13 +148,15 @@ Letiská sú uzly grafu, hrany určuje matica susednosti A od B (2.1). V každom
 
 **Náš model okolo bunky** (`TGCNForecaster`):
 
+*Tabuľka 3.3: Model okolo bunky TGCN (`TGCNForecaster`).*
+
 | Časť | Voľba | Prečo |
 |---|---|---|
 | vstup | 22 príznakov uzla + naučiteľné vnorenie letiska (4 čísla) | zdieľané váhy + rôzna citlivosť letísk na počasie (2.2) |
 | rekurencia | 1 × TGCN, 32 skrytých jednotiek, 24 krokov | malý model pre 6 uzlov a ~5 800 tréningových okien |
 | výstup | MLP na každom uzle z H<sub>24</sub> → 3 horizonty | priama viachorizontová predikcia |
 | strata | maskovaná L1 (MAE) na normalizovanom *y* | metrika je MAE; cieľ je šikmý (1.3), L1 je odolná voči chvostom |
-| tréning | Adam (lr 10⁻³, weight decay 10⁻⁴), dávka 64, orezanie gradientu 1,0, ReduceLROnPlateau, skoré zastavenie (trpezlivosť 8) podľa validačnej MAE | rovnaké pre všetky varianty |
+| tréning | Adam [12] (lr 10⁻³, weight decay 10⁻⁴), dávka 64, orezanie gradientu 1,0, ReduceLROnPlateau, skoré zastavenie (trpezlivosť 8) podľa validačnej MAE | rovnaké pre všetky varianty |
 | dávky | B okien = jeden nesúvislý graf s 6B uzlami | štandardný postup v PyG |
 
 Model má **10 139 parametrov** (pre porovnanie: VARX má 3 168 × 18 = 57 024 koeficientov). Jeden beh
@@ -171,6 +173,8 @@ CNN-LSTM (D) sme ladili hlavný model **TGCNSkip `flights`** (3.5): mriežka hid
 dropout {0,1; 0,3} × lr {10⁻³; 3·10⁻⁴} = 12 konfigurácií, seed 42, hlavné rozdelenie, výber podľa
 validačnej MAE; test sa nečítal. Ostatné hyperparametre (vnorenie, weight decay, dávka, trpezlivosť,
 L = 24) ostali predvolené.
+
+*Tabuľka 3.4: Ladenie TGCNSkip `flights`: validačná MAE 12 konfigurácií (výber).*
 
 | hidden | dropout | lr | parametre | val. MAE (min) |
 |---|---|---|---|---|
@@ -195,10 +199,10 @@ L = 24) ostali predvolené.
 
 ## 3.4 TGCN na hlavnom teste
 
-(`C1_mae_podla_horizontu.png`, `C6_priebeh_treningu.png`, `C_main_by_horizon.csv`, `C_main_seeds.csv`,
+(obr. 3.1, 3.2, `C_main_by_horizon.csv`, `C_main_seeds.csv`,
 `C_main_vs_baseline.csv`)
 
-**MAE (min), priemer ± sm. odchýlka cez 3 seedy:**
+*Tabuľka 3.5: TGCN na hlavnom teste – MAE (min), priemer ± sm. odchýlka cez 3 seedy.*
 
 | Model | Matica | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|---|
@@ -214,32 +218,40 @@ L = 24) ostali predvolené.
   p<sub>DM</sub> < 0,002). Pri h = 1 je zlepšenie oproti VARX významné iba bez grafu (−0,74 min,
   CI −0,93; −0,55) a s `dist` (−0,29 min, p = 0,006).
 * Výsledky sú stabilné: sm. odchýlka cez seedy je najviac 0,08 min, teda o rád menej ako rozdiely
-  medzi variantmi. Tréning konverguje za 5–12 epoch (C6); štandardný TGCN `flights` sa zastaví na
+  medzi variantmi. Tréning konverguje za 5–12 epoch (obr. 3.2); štandardný TGCN `flights` sa zastaví na
   validačnej MAE ≈ 6,2 min, A = I aj TGCNSkip klesnú pod 6,0 – rozdiel je viditeľný už pri tréningu,
   nie až na teste.
 * **Štandardný TGCN je s každým grafom horší ako bez grafu.** Oproti A = I: `flights` +0,59 min
   (CI 0,41; 0,82), `dist` +0,46, `chain` +0,64 pri h = 1, všetko p < 0,001 (`C_main_tgcn_H3_ablacia.csv`).
   Priestorová informácia v tejto architektúre **škodí** – vysvetlenie je v 3.5.
 
+![Obrázok 3.1](../results/figures/C/C1_mae_podla_horizontu.png)
+
+*Obrázok 3.1: MAE modelov podľa horizontu: hlavný test (vľavo) a foldy Q1–Q4 (vpravo), 95 % CI.*
+
+![Obrázok 3.2](../results/figures/C/C6_priebeh_treningu.png)
+
+*Obrázok 3.2: Priebeh tréningu – validačná MAE podľa epochy (3 seedy, bod = najlepšia epocha).*
+
 ## 3.5 Oversmoothing a variant TGCNSkip
 
-(`C2_oversmoothing.png`, `src/models/tgcn/model.py` – trieda `TGCNSkip`; `C_main_skip_vs_tgcn.csv`,
+(obr. 3.3, `src/models/tgcn/model.py` – trieda `TGCNSkip`; `C_main_skip_vs_tgcn.csv`,
 `C_main_graf_vs_identity.csv`)
 
 **Príčina.** Vstup ide do brán TGCN *iba* cez grafovú konvolúciu. Pri normalizácii
-D̂<sup>−1/2</sup>(A + I)D̂<sup>−1/2</sup> dostane vlastný uzol iba časť váhy (C2a): pri `flights`
+D̂<sup>−1/2</sup>(A + I)D̂<sup>−1/2</sup> dostane vlastný uzol iba časť váhy (obr. 3.3a): pri `flights`
 **0,28 v SFO a 0,29 v LAX** (najviac susedov s veľkou váhou), najviac 0,46 v SJC; pri `dist` 0,39–0,54,
 pri `chain` 0,33–0,50. Vlastné minulé meškanie a vlastné počasie letiska sa zmiešajú so susedmi
 a model ich už nevie oddeliť (**oversmoothing**). Najviac to vadí práve tam, kde je
 účinok lokálny (2.2): pri silnom daždi je TGCN `flights` horší ako A = I o +2,7 min (CI 1,0; 4,4),
 pri hmle o +1,1 min (h = 1). Graf `dist`, ktorý vlastnému uzlu necháva najviac váhy, škodí najmenej
-(C2b) – v súlade s vysvetlením.
+(obr. 3.3b) – v súlade s vysvetlením.
 
 **Úprava (naša, nie súčasť štandardného TGCN).** V `TGCNSkip` dostanú brány navyše vlastné príznaky
 uzla bez konvolúcie: [GCN(X<sub>t</sub>, A) ‖ X<sub>t</sub> ‖ H<sub>t−1</sub>]. Rovnice GRU sú inak
 rovnaké; parametrov je 12 635. Model tak oddelí „čo sa deje u mňa“ od „čo sa deje u susedov“.
 
-**TGCNSkip, MAE (min), priemer ± sm. odchýlka cez 3 seedy:**
+*Tabuľka 3.6: TGCNSkip na hlavnom teste – MAE (min), priemer ± sm. odchýlka cez 3 seedy.*
 
 | Matica | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
@@ -248,7 +260,7 @@ rovnaké; parametrov je 12 635. Model tak oddelí „čo sa deje u mňa“ od �
 | `chain` | 6,00 ± 0,06 | 6,86 ± 0,07 | **7,45 ± 0,07** |
 | A = I | 6,07 ± 0,04 | 6,94 ± 0,05 | 7,52 ± 0,08 |
 
-**Skip vs. štandardný TGCN pri rovnakej matici (ΔMAE, ensemble 3 seedov):**
+*Tabuľka 3.7: TGCNSkip mínus štandardný TGCN pri rovnakej matici – ΔMAE (min, 95 % CI), ensemble 3 seedov.*
 
 | Matica | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
@@ -257,13 +269,17 @@ rovnaké; parametrov je 12 635. Model tak oddelí „čo sa deje u mňa“ od �
 | `chain` | −0,69 (−0,85; −0,55) | −0,24 (−0,34; −0,15) | −0,13 (−0,23; −0,02) |
 | A = I | +0,00 (−0,03; 0,03) | +0,02 (−0,02; 0,05) | +0,02 (−0,03; 0,06) |
 
-* Skip zlepší **každý graf** pri každom horizonte (p<sub>DM</sub> ≤ 0,008), najviac hustý `flights` (C2c).
+* Skip zlepší **každý graf** pri každom horizonte (p<sub>DM</sub> ≤ 0,008), najviac hustý `flights` (obr. 3.3c).
   Po úprave sa znamienko prínosu grafu otočí: zo škody +0,46 až +0,64 min na zisk −0,06 až −0,13 min
-  pri h = 1 (C2b).
+  pri h = 1 (obr. 3.3b).
 * **Pri A = I skip nemení nič** (p > 0,39). Zlepšenie teda nepochádza z väčšieho počtu parametrov,
   ale z toho, že sa vlastný signál letiska už nerozrieďuje – vysvetlenie cez oversmoothing platí.
 * TGCNSkip `flights` je najlepší model kapitoly: oproti VARX **−0,87 min pri h = 1** (CI −1,06; −0,68),
   −0,73 pri h = 3, −0,86 pri h = 6 (všetko p<sub>DM</sub> < 10⁻⁴).
+
+![Obrázok 3.3](../results/figures/C/C2_oversmoothing.png)
+
+*Obrázok 3.3: Oversmoothing: (a) váha vlastného letiska v GCN, (b) prínos grafu oproti A = I, (c) prínos skip cesty (hlavný test, ΔMAE s 95 % CI).*
 
 *Pre modely:* pri malom a hustom grafe treba v GNN zachovať vlastnú cestu uzla (skip/residual).
 Rovnaký problém môže mať ConvLSTM: konvolúcia 5 × 5 tiež mieša bunku letiska s okolím, ale
@@ -273,6 +289,8 @@ konvolučné jadro má pre stredovú bunku vlastnú váhu, takže by ho mal mať
 
 (`C_main_tgcnskip_H2_matice.csv`, `C_main_tgcnskip_H3_ablacia.csv`, `C_main_tgcnskip_H4_SFO_dazd.csv`;
 TGCNSkip, ensemble 3 seedov)
+
+*Tabuľka 3.8: Overenie hypotéz H2–H4, H7 a H8 na hlavnom teste (TGCNSkip).*
 
 | # | Hypotéza (2.11) | Výsledok | Verdikt |
 |---|---|---|---|
@@ -289,10 +307,12 @@ a model ho berie z vlastných príznakov letiska, nie od susedov.
 
 ## 3.7 Výsledky po počasí a letiskách (hlavný test)
 
-(`C4_mae_podla_letisk.png`, `C5_priklad_sfo.png`, `C_main_by_weather.csv`, `C_main_by_airport.csv`;
+(obr. 3.4, 3.5, `C_main_by_weather.csv`, `C_main_by_airport.csv`;
 ensemble 3 seedov)
 
 **MAE (min) podľa počasia v cieľovej hodine** (v zátvorke 95 % blokový bootstrap po dňoch):
+
+*Tabuľka 3.9: MAE (min) podľa počasia v cieľovej hodine, hlavný test, ensemble 3 seedov.*
 
 | Kategória (n, h = 1) | h | VARX | TGCN `flights` | TGCN A = I | TGCNSkip `flights` |
 |---|---|---|---|---|---|
@@ -311,7 +331,7 @@ ensemble 3 seedov)
 * Zlepšenie neurónových modelov oproti VARX je **najväčšie za Jasna** (−0,9 až −1,0 min); pri počasí
   menšie a pri h = 6 pri silnom daždi žiadne.
 
-**MAE (min) podľa letiska:**
+*Tabuľka 3.10: MAE (min) podľa letiska, hlavný test.*
 
 | Letisko | VARX h = 1 | TGCNSkip `flights` h = 1 | VARX h = 6 | TGCNSkip `flights` h = 6 |
 |---|---|---|---|---|
@@ -325,17 +345,27 @@ ensemble 3 seedov)
 * Najťažšie je **SFO pri h = 6** (9,36 min) – letisko s najväčším meškaním a najsilnejším účinkom
   dažďa (2.2). Najľahšie je LAX (veľa letov na hodinu → stabilný priemer).
 * Štandardný TGCN `flights` je na SFO pri h = 1 horší ako VARX (8,27 vs. 7,17): SFO má najväčší
-  stupeň v grafe letov, takže oversmoothing ho zasiahne najviac (vlastná váha 0,28, C2a). TGCNSkip to
-  odstráni (6,38; C4).
+  stupeň v grafe letov, takže oversmoothing ho zasiahne najviac (vlastná váha 0,28, obr. 3.3a). TGCNSkip to
+  odstráni (6,38; obr. 3.4).
 
-**Príklad: dážď v SFO 21. 11. 2018** (C5 hore, h = 1). Počas dažďa vyskočí meškanie z ≈ 5 na 60–110 min.
+![Obrázok 3.4](../results/figures/C/C4_mae_podla_letisk.png)
+
+*Obrázok 3.4: MAE podľa letiska, hlavný test.*
+
+**Príklad: dážď v SFO 21. 11. 2018** (obr. 3.5 hore, h = 1). Počas dažďa vyskočí meškanie z ≈ 5 na 60–110 min.
 Všetky modely nárast zachytia s oneskorením ≈ 1–2 h (počasie aj meškanie vidia až po tom, čo nastali)
 a **podhodnotia vrchol**: TGCNSkip ≈ 65 min, VARX ≈ 60 min, štandardný TGCN `flights` iba ≈ 46 min –
 jeho predikcia SFO je „pritiahnutá“ k susedom, kde nepršalo. Takto vyzerá oversmoothing na
 jednotlivej udalosti. Mimo dažďa sú všetky modely blízko skutočnosti.
 
+![Obrázok 3.5](../results/figures/C/C5_priklad_sfo.png)
+
+*Obrázok 3.5: SFO pri daždi 20.–23. 11. 2018: skutočné meškanie a predikcie; (a) h = 1, štandardný TGCN vs. TGCNSkip a VARX, (b) h = 3, graf vs. mriežkové modely.*
+
 **Systematické podhodnocovanie** (`C_main_by_horizon.csv`, stĺpec `bias` = priemer ŷ − y). Všetky
 neurónové modely predikujú v priemere o 3–4 min menej, než je skutočnosť, baseline oveľa menej:
+
+*Tabuľka 3.11: Priemer chyby (bias, min) na hlavnom teste.*
 
 | Model (hlavný test, priemer 3 seedov) | bias h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
@@ -351,13 +381,15 @@ Nejde o chybu implementácie, ale o dôsledok **stratovej funkcie a tvaru cieľa
   (na celom roku 7,3 / 4,2 / 2,7, 1.3). Väčšinu hodín je meškanie malé, zriedka extrémne (dážď v SFO: 60–110 min).
 * TGCN minimalizuje **L1**, ktorej optimom je **podmienený medián**, nie priemer; pri šikmom rozdelení
   je medián pod priemerom, takže priemerná chyba je záporná. CNN-LSTM a ConvLSTM minimalizujú
-  **Huberovu stratu** s δ = 1 na normalizovanom cieli, teda ≈ σ<sub>y</sub> = 12,4 min. Pod touto
+  **Huberovu stratu** [11] s δ = 1 na normalizovanom cieli, teda ≈ σ<sub>y</sub> = 12,4 min. Pod touto
   hranicou je ≈ 86 % chýb, kde je strata kvadratická; jej optimum preto leží **medzi priemerom a
   mediánom**. K mediánu ju ťahá práve chvost rozdelenia: veľké chyby (vrcholy meškania) sú v lineárnej
   časti straty a vážia rovnako ako pri L1. Výsledný bias je takmer rovnaký ako pri čistej L1
   (h = 3: CNN-LSTM −3,52, TGCNSkip −3,61 min). VARX a sezónne baseline sa odhadujú cez MSE
   (optimum = priemer), preto majú bias blízko nuly.
 * Overenie (hlavný test, priemer predikcií 3 seedov, h = 1 / 3 / 6):
+
+  *Tabuľka 3.12: Medián chyby, podiel nadhodnotených hodín a MAE po posune predikcií o priemerný bias (hlavný test).*
 
   | Model | medián chyby (min) | nadhodnotené hodiny | MAE → po posune predikcií o priemerný bias nahor |
   |---|---|---|---|
@@ -380,11 +412,11 @@ stratovej funkcie.
 
 ## 3.8 Foldy a hodnotenie po počasí vrátane snehu
 
-(`C1_mae_podla_horizontu.png` vpravo, `C3_mae_podla_pocasia.png`, `C_folds_*.csv`; TGCNSkip `flights`
+(obr. 3.1 vpravo, obr. 3.6, `C_folds_*.csv`; TGCNSkip `flights`
 a A = I, každý fold 3 seedy, testy 4 štvrťrokov spojené –
 40 405 platných letisko-hodín na horizont; v každom folde tréning obsahuje aj neskoršie mesiace, 1.7)
 
-**Celkovo, MAE (min):**
+*Tabuľka 3.13: Foldy Q1–Q4 spolu – MAE (min); pri TGCNSkip priemer ± sm. odchýlka cez 3 seedy.*
 
 | Model | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
@@ -404,7 +436,7 @@ a A = I, každý fold 3 seedy, testy 4 štvrťrokov spojené –
 * **H4 sa nepotvrdila ani tu:** LAX pri daždi v SFO graf nepomôže (+0,24; p = 0,07), SAN mierne
   pomôže iba pri h = 1 (−0,22; CI −0,45; 0,01) – hranične, 243 hodín.
 
-**Podľa počasia, MAE (min) s 95 % CI (ensemble 3 seedov) a rozdiel TGCNSkip `flights` − VARX:**
+*Tabuľka 3.14: Foldy Q1–Q4 podľa počasia – MAE (min) s 95 % CI (ensemble 3 seedov) a rozdiel TGCNSkip `flights` − VARX.*
 
 | Kategória (n) | h | VARX | TGCNSkip `flights` | ΔMAE (CI) |
 |---|---|---|---|---|
@@ -434,6 +466,10 @@ a A = I, každý fold 3 seedy, testy 4 štvrťrokov spojené –
 *Pre modely:* ConvLSTM a CNN-LSTM budú mať pri snehu rovnaký problém; v záverečnom porovnaní treba
 sneh uvádzať iba s týmto upozornením.
 
+![Obrázok 3.6](../results/figures/C/C3_mae_podla_pocasia.png)
+
+*Obrázok 3.6: MAE podľa počasia na foldoch Q1–Q4 (95 % CI).*
+
 ## 3.9 TGCN: výhody a obmedzenia
 
 **Výhody**
@@ -457,9 +493,9 @@ sneh uvádzať iba s týmto upozornením.
 
 ## 3.10 ConvLSTM: ako pracuje s priestorom a časom
 
-(`src/models/convlstm/model.py`, Keras 3 `ConvLSTM2D`; Shi et al., 2015)
+(`src/models/convlstm/model.py`, Keras 3 [4] `ConvLSTM2D`; Shi a kol. [22])
 
-ConvLSTM je LSTM, v ktorom sú násobenia maticou nahradené **konvolúciou**. Vstup
+ConvLSTM je LSTM [10], v ktorom sú násobenia maticou nahradené **konvolúciou**. Vstup
 X<sub>t</sub> aj skrytý stav H<sub>t</sub> sú mapy [17 × 9 × kanály]:
 
   i<sub>t</sub>, f<sub>t</sub>, o<sub>t</sub> = σ( W<sub>x</sub> ∗ X<sub>t</sub> + W<sub>h</sub> ∗ H<sub>t−1</sub> + b )  
@@ -477,6 +513,8 @@ X<sub>t</sub> aj skrytý stav H<sub>t</sub> sú mapy [17 × 9 × kanály]:
   bunke, čo zodpovedá neseparabilite meškania (2.7).
 
 **Náš model** (`build_model`):
+
+*Tabuľka 3.15: Model ConvLSTM (`build_model`).*
 
 | Časť | Voľba | Prečo |
 |---|---|---|
@@ -499,6 +537,8 @@ Finálne behy: E1, E2 × hlavné rozdelenie + Q1–Q4 × 3 seedy = 30 behov, ka�
 najlepšou konfiguráciou (`train.py --tuned`).
 
 Výsledok ladenia (validačná MAE, min; výber):
+
+*Tabuľka 3.16: Ladenie ConvLSTM: validačná MAE (min), výber konfigurácií.*
 
 | Variant | hĺbka | filtre | jadro | dropout | lr | parametre | val. MAE |
 |---|---|---|---|---|---|---|---|
@@ -529,15 +569,15 @@ informácia **navyše** pomáha. Pri CNN-LSTM (D) bol E2 horší (MAE 6,74 / 7,1
 ## 3.11 Porovnanie ConvLSTM, TGCN a CNN-LSTM
 
 (`C_main_by_horizon.csv`, `C_folds_by_horizon.csv`, `C_folds_by_weather.csv`, `C_folds_by_airport.csv`,
-`C_main_seeds.csv`, `C_folds_seeds.csv`, `C5_priklad_sfo.png`; párové testy cez `pairwise_table`)
-
-**MAE (min), priemer predikcií 3 seedov:**
+`C_main_seeds.csv`, `C_folds_seeds.csv`, obr. 3.5; párové testy cez `pairwise_table`)
 
 *Poznámka k číslam:* od 3.11 uvádzame MAE **z priemeru predikcií 3 seedov** (ensemble), rovnako ako
 tabuľky `C_*_by_horizon` a párové testy. Tabuľky v 3.4–3.5 uvádzajú **priemer MAE jednotlivých seedov**
 ± sm. odchýlku (`C_*_seeds`), preto tam má TGCNSkip `flights` 5,92 / 6,82 / 7,47 a tu 5,89 / 6,78 / 7,41.
 Priemer predikcií je vždy o niečo lepší, lebo náhodné chyby seedov sa čiastočne vyrušia; poradie modelov
 sa tým nemení.
+
+*Tabuľka 3.17: Porovnanie modelov – MAE (min), priemer predikcií 3 seedov.*
 
 | Model | vstup | parametre | hlavný test h = 1 / 3 / 6 | foldy Q1–Q4 h = 1 / 3 / 6 |
 |---|---|---|---|---|
@@ -552,7 +592,7 @@ sa tým nemení.
 jadro 5 × 5, lr 10⁻³; E2 1 vrstva, 64 filtrov, jadro 3 × 3, lr 3·10⁻⁴ – preto má E2 menej parametrov.
 Pri CNN-LSTM vyhrala pre oba varianty rovnaká (predvolená) konfigurácia.
 
-**Párové rozdiely ΔMAE = A − B (min, foldy, 95 % CI, Diebold–Mariano):**
+*Tabuľka 3.18: Párové rozdiely ΔMAE = A − B (min, foldy, 95 % CI, Diebold–Mariano).*
 
 | A − B | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
@@ -581,6 +621,8 @@ vychádzajú rovnaké znamienka, iba so širšími intervalmi (ConvLSTM − TGCN
 
 **Po počasí** (foldy, MAE min, v zátvorke 95 % blokový bootstrap po dňoch):
 
+*Tabuľka 3.19: MAE (min) podľa počasia, foldy, 95 % blokový bootstrap po dňoch – tri modely a VARX.*
+
 | Kategória (n, h = 1) | h | VARX | TGCNSkip | ConvLSTM E1 | CNN-LSTM E1 |
 |---|---|---|---|---|---|
 | Jasno (35 752) | 1 | 6,47 (6,3–6,6) | **5,57 (5,4–5,7)** | 6,04 (5,9–6,2) | 6,18 (6,0–6,3) |
@@ -603,7 +645,7 @@ vychádzajú rovnaké znamienka, iba so širšími intervalmi (ConvLSTM − TGCN
 * Po letiskách (foldy, h = 3) je TGCNSkip najlepší na všetkých 6 letiskách; najväčší rozdiel TGCNSkip
   vs. ConvLSTM je v **SFO** (6,75 vs. 7,31 min), kde je aj najviac dažďa.
 
-**Príklad SFO** (C5 dole, h = 3, 21. 11. 2018): pri vrchole 111 min predikujú TGCNSkip ≈ 50, VARX ≈ 49,
+**Príklad SFO** (obr. 3.5 dole, h = 3, 21. 11. 2018): pri vrchole 111 min predikujú TGCNSkip ≈ 50, VARX ≈ 49,
 ConvLSTM ≈ 45 a CNN-LSTM ≈ 44 min; všetky nárast zachytia s oneskorením 2–3 h. Najvyšší vrchol
 v okne dosiahne CNN-LSTM (≈ 65 min). ConvLSTM je počas celého dňa najviac „vyhladený“ – zodpovedá to
 konvolúcii 5 × 5 (ConvLSTM E1), ktorá mieša bunku SFO s okolím (obdoba oversmoothingu TGCN, 3.5, ale slabšia vďaka
@@ -611,6 +653,8 @@ tomu, že vlastná bunka má v jadre samostatnú váhu).
 
 **E1 vs. E2 – prínos počasia mimo letísk (H5).** Pri ConvLSTM aj CNN-LSTM je E2 **horší alebo rovnaký**
 ako E1:
+
+*Tabuľka 3.20: Rozdiel E2 − E1 (ΔMAE, min, foldy) pre oba mriežkové modely.*
 
 | E2 − E1 (foldy) | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
@@ -639,6 +683,8 @@ rádovo hodiny na beh), CNN-LSTM ≈ 4–5 min/beh na notebookovom GPU RTX 4050 
 
 ## 3.12 Graf vs. mriežka: výhody a obmedzenia
 
+*Tabuľka 3.21: Graf vs. mriežka: porovnanie TGCN a ConvLSTM.*
+
 | | TGCN / TGCNSkip (graf) | ConvLSTM (mriežka) |
 |---|---|---|
 | priestor | zadaný maticou → vieme testovať *ktorý* mechanizmus (lety vs. vzdialenosť, H2) | daný geografickou blízkosťou, susedstvo = jadro k × k |
@@ -661,29 +707,8 @@ signálu letiska** (skip cesta pri grafe; pri mriežke sa to s E2 nepodarilo).
 regionálne obmedzenia letovej prevádzky) a pri dlhších horizontoch, kde by sa front pohyboval po mape
 dlhšie, ako ho okno L vidí na letiskách. Pre 6 letísk a horizont do 6 h je graf vhodnejší.
 
-**Otvorené body**
-
-* Do záverečnej kapitoly (B + D): H1, H5 (nepotvrdená pre oba mriežkové modely), H6; bias ako
-  vlastnosť stratovej funkcie (3.7) – **uzavreté v kapitole 5** (5.3, 5.4).
-* Diebold–Mariano na foldoch spája časové rady cez hranice Q1–Q4 (pri lagu ≤ 6 h ide o zanedbateľný
-  počet párov, ale treba to uviesť).
-
-**Závislosti na ostatných (stav 4. 12.):**
-
-| Od | Čo potrebujeme | Na čo |
-|---|---|---|
-| D | `X_grid.npy` (E1, E2) + `scaler_grid.json`, popis kanálov | ConvLSTM (3.10) – **hotové** |
-| D | dohoda o ladení: 12 konfigurácií, 1 seed, výber na validácii | férové porovnanie – **hotové** (3.3, 3.10) |
-| D | názvy predikcií `preds_cnnlstm_<variant>_<split>_s<seed>.npz` | `run_c` ich načíta – **hotové** |
-| D | spoločné vysvetlenie podhodnocovania | **hotové** (3.7, 4.7, 5.4) |
-| B | kontrola 3.6 – či sme H2–H4 overili tak, ako boli myslené | **hotové** (kapitola 5) |
-
-| Kto | Čo od nás potrebuje | Stav |
-|---|---|---|
-| D | `src/eval/` (porovnanie, DM, bootstrap) a formát/názvy súborov | hotové |
-| D | `preds_tgcn*`, `preds_convlstm*` na hlavnom rozdelení aj foldoch | hotové |
-| B + D | výsledky k hypotézam H1–H8 | 3.6–3.8 hotové |
-| všetci | kapitola Formulácia problému (3.1) | hotové, skontrolované D (PR #4) |
+**Poznámka k testom.** Diebold–Mariano na foldoch spája časové rady cez hranice štvrťrokov Q1–Q4;
+pri oneskorení ≤ 6 h ide o zanedbateľný počet párov.
 
 ---
 

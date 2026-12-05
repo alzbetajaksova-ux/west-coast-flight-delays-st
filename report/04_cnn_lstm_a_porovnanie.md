@@ -1,35 +1,34 @@
 # 4 CNN-LSTM a porovnanie všetkých modelov
 
 *Autor kapitoly: osoba D. Kód: `src/grid/`, `src/models/cnn_lstm/`. Tabuľky sú v `results/tables/D/`,
-predikcie v `results/preds_cnnlstm_<E1|E2>_<split>_s<seed>.npz`. Čísla počíta spoločný hodnotiaci
+obrázky v `results/figures/D/`, predikcie v `results/preds_cnnlstm_<E1|E2>_<split>_s<seed>.npz`. Čísla počíta spoločný hodnotiaci
 modul `src/eval/` (3.2), takže sedia s tabuľkami kapitoly 3; príkazy sú na konci kapitoly.*
-
-> **Stav kapitoly (5. 12. 2026):** hotové 4.1–4.10, krížová kontrola C ↔ D prebehla (PR #5, #6);
-> záverečnú tabuľku hypotéz preberá kapitola 5.
 
 Kapitola 3 zaviedla úlohu, hodnotenie a dva modely, ktoré spájajú priestor a čas v jednej bunke:
 TGCN (graf letísk) a ConvLSTM (mriežka). Táto kapitola opisuje **tretí model, CNN-LSTM, ktorý priestor
 a čas spracuje postupne – najskôr priestor, potom čas** – a potom **porovná všetky tri modely** na
 rovnakých dátach, oknách a rozdeleniach. Každé zistenie má číslo, 95 % interval a odkaz na tabuľku.
 
-### Mapa kapitoly: sekcia → tabuľky, kód
+### Mapa kapitoly: sekcia → tabuľky, obrázky, kód
 
 Prefix `main` = hlavný test (nov–dec 2018, 1 435 okien), `folds` = štyri štvrťročné testy spolu
 (8 644 okien, jediné miesto so snehom). Ak nie je uvedené inak, metriky sú **z priemeru predikcií
 3 seedov** (ensemble, ako v 3.11); MAE jednotlivých seedov slúži iba na stabilitu tréningu.
 
-| Sekcia | Obsah | Tabuľky (`results/tables/D/`) | Kód |
-|---|---|---|---|
-| 4.1 | mriežka E1/E2, architektúra | – | `src/grid/build_grid.py`, `src/models/cnn_lstm/model.py` |
-| 4.2 | tréning, ladenie, hĺbka kódera | `cnnlstm_tuning`, `cnnlstm_runs` | `train.py`, `tune.py` |
-| 4.3 | CNN-LSTM vs. baseline, stabilita | `D_porovnanie`, `D_rozdiely` | `compare.py` |
-| 4.4 | porovnanie troch modelov (H6, H7) | `D_porovnanie`, `D_rozdiely`, `D_modely` | `compare.py` |
-| 4.5 | po počasí a letiskách (H1, H8) | `D_porovnanie_pocasie`, `D_porovnanie_letiska`, `D_letisko_pocasie` | `compare.py` |
-| 4.6 | E1 vs. E2 – počasie z okolia (H5) | `D_rozdiely`, `D_rozdiely_letiska` | `compare.py` |
-| 4.7 | podhodnocovanie meškania | `cnnlstm_bias` | `bias.py` |
-| 4.8 | prečo sa modely líšia | – | – |
-| 4.9 | výhody a obmedzenia CNN-LSTM | – | – |
-| 4.10 | hypotézy H1–H8 pre všetky tri modely | – | – |
+*Tabuľka 4.1: Mapa kapitoly: sekcie, tabuľky, obrázky a kód.*
+
+| Sekcia | Obsah | Tabuľky (`results/tables/D/`) | Obrázky | Kód |
+|---|---|---|---|---|
+| 4.1 | mriežka E1/E2, architektúra | – | – | `src/grid/build_grid.py`, `src/models/cnn_lstm/model.py` |
+| 4.2 | tréning, ladenie, hĺbka kódera | `cnnlstm_tuning`, `cnnlstm_runs` | – | `train.py`, `tune.py` |
+| 4.3 | CNN-LSTM vs. baseline, stabilita | `D_porovnanie`, `D_rozdiely` | – | `compare.py` |
+| 4.4 | porovnanie troch modelov (H6, H7) | `D_porovnanie`, `D_rozdiely`, `D_modely` | obr. 4.1 | `compare.py` |
+| 4.5 | po počasí a letiskách (H1, H8) | `D_porovnanie_pocasie`, `D_porovnanie_letiska`, `D_letisko_pocasie` | obr. 4.2 | `compare.py` |
+| 4.6 | E1 vs. E2 – počasie z okolia (H5) | `D_rozdiely`, `D_rozdiely_letiska` | – | `compare.py` |
+| 4.7 | podhodnocovanie meškania | `cnnlstm_bias` | – | `bias.py` |
+| 4.8 | prečo sa modely líšia | – | – | – |
+| 4.9 | výhody a obmedzenia CNN-LSTM | – | – | – |
+| 4.10 | hypotézy H1–H8 pre všetky tri modely | – | – | – |
 
 Stĺpce: `n` = počet platných letisko-hodín, `MAE_lo/hi` = 95 % interval (blokový bootstrap po dňoch),
 `dMAE` = MAE(A) − MAE(B) (záporné = A je lepší), `p_dm` = Diebold–Mariano.
@@ -42,6 +41,8 @@ Stĺpce: `n` = počet platných letisko-hodín, `MAE_lo/hi` = 95 % interval (blo
 teda 17 riadkov × 9 stĺpcov = 153 buniek (riadok 0 = sever). Každé letisko padne do inej bunky.
 Stavia sa v dvoch variantoch:
 
+*Tabuľka 4.2: Varianty mriežky E1 a E2.*
+
 | Variant | Kanály | Obsah |
 |---|---|---|
 | **E1** | 23 | 22 príznakov z `X_nodes` v bunkách 6 letísk + maska letiska; časové príznaky na celej mape |
@@ -53,7 +54,7 @@ Hodnoty sa škálujú bez centrovania (σ = RMS z tréningu), aby prázdne bunky
 staníc sú orezané na 1 palec/h (vyššie hodnoty sú chyby merania, napr. stanica KGRF až 13,5;
 199 z 262 090 záznamov). Zadanie uvádza 222 staníc; v dátach od osoby A ich je 227.
 
-**CNN-LSTM** (`model.py`, Keras 3) spracuje okno L = 24 hodín v dvoch oddelených krokoch:
+**CNN-LSTM** (`model.py`, Keras 3 [4]; spojenie CNN a LSTM podľa Donahue a kol. [8]) spracuje okno L = 24 hodín v dvoch oddelených krokoch:
 
 1. **Priestor:** na každú hodinovú mapu [17 × 9 × kanály] sa zvlášť (rovnakými váhami,
    `TimeDistributed`) aplikujú bloky Conv2D 3 × 3 + MaxPooling 2 × 2. Po dvoch blokoch má mapa
@@ -87,6 +88,8 @@ ani výbere nepoužíva.
 a LSTM {32, 64, 128} × dropout {0,2; 0,4} × lr {10⁻³; 3·10⁻⁴}), 1 seed, hlavné rozdelenie, výber podľa
 validačnej MAE. L = 24 sa neladí, lebo iné L by zmenilo testovacie okná všetkých modelov.
 
+*Tabuľka 4.3: Ladenie CNN-LSTM: validačná MAE (min) podľa poradia konfigurácie.*
+
 | Poradie | E1 | val. MAE | E2 | val. MAE |
 |---|---|---|---|---|
 | 1 | **predvolená** (hĺbka 2, 32 filtrov, 64, dropout 0,2, lr 10⁻³) | **6,141** | **predvolená** | **6,309** |
@@ -113,6 +116,8 @@ Medián je 15 epoch, najlepšia epocha 7 (E1), čas 4,4 min/beh na notebookovom 
 
 (`D_porovnanie.csv`, `D_rozdiely.csv`)
 
+*Tabuľka 4.4: CNN-LSTM a baseline modely – MAE (min).*
+
 | Model | hlavný test MAE h = 1 / 3 / 6 | foldy Q1–Q4 MAE h = 1 / 3 / 6 |
 |---|---|---|
 | persistence | 8,29 / 9,40 / 10,51 | 8,42 / 9,40 / 10,41 |
@@ -125,6 +130,8 @@ Medián je 15 epoch, najlepšia epocha 7 (E1), čas 4,4 min/beh na notebookovom 
 (6,51–6,87) / (6,87–7,34).
 
 **CNN-LSTM E1 − VARX** (ΔMAE, 95 % CI; všetky p<sub>DM</sub> < 0,001):
+
+*Tabuľka 4.5: CNN-LSTM E1 − VARX – ΔMAE (min, 95 % CI).*
 
 | | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
@@ -141,7 +148,9 @@ Medián je 15 epoch, najlepšia epocha 7 (E1), čas 4,4 min/beh na notebookovom 
 
 ## 4.4 Porovnanie troch modelov
 
-(`D_porovnanie.csv`, `D_rozdiely.csv`, `D_modely.csv`; ConvLSTM a TGCNSkip podrobne v 3.4–3.11)
+(obr. 4.1, `D_porovnanie.csv`, `D_rozdiely.csv`, `D_modely.csv`; ConvLSTM a TGCNSkip podrobne v 3.4–3.11)
+
+*Tabuľka 4.6: Porovnanie troch modelov a VARX: parametre, tréning a MAE (min).*
 
 | Model | vstup | parametre | epochy (najlepšia) | čas/beh | hlavný test h = 1 / 3 / 6 | foldy h = 1 / 3 / 6 |
 |---|---|---|---|---|---|---|
@@ -153,7 +162,13 @@ Medián je 15 epoch, najlepšia epocha 7 (E1), čas 4,4 min/beh na notebookovom 
 Epochy a čas sú mediány z 15 finálnych behov (hlavné rozdelenie + 4 foldy × 3 seedy, z logov
 a tabuliek behov). Časy sú z rôzneho hardvéru, teda iba orientačné.
 
+![Obrázok 4.1](../results/figures/D/D1_mae_podla_horizontu.png)
+
+*Obrázok 4.1: MAE troch modelov a VARX podľa horizontu: hlavný test (vľavo) a foldy Q1–Q4 (vpravo); priemer predikcií 3 seedov, 95 % CI.*
+
 **Párové rozdiely ΔMAE (min, 95 % CI)** – CNN-LSTM E1 mínus ostatné modely:
+
+*Tabuľka 4.7: CNN-LSTM E1 mínus ostatné modely – ΔMAE (min, 95 % CI).*
 
 | A − B | hlavný test h = 1 / 3 / 6 | foldy h = 1 / 3 / 6 |
 |---|---|---|
@@ -181,9 +196,9 @@ Tučne = p<sub>DM</sub> < 0,001; nevýznamné rozdiely majú uvedené p<sub>DM</
 
 ## 4.5 Po počasí a letiskách
 
-(`D_porovnanie_pocasie.csv`, `D_porovnanie_letiska.csv`, `D_letisko_pocasie.csv`; foldy, kde je aj sneh)
+(obr. 4.2, `D_porovnanie_pocasie.csv`, `D_porovnanie_letiska.csv`, `D_letisko_pocasie.csv`; foldy, kde je aj sneh)
 
-**MAE (min) podľa počasia v cieľovej hodine, foldy, v zátvorke 95 % CI:**
+*Tabuľka 4.8: MAE (min) podľa počasia v cieľovej hodine, foldy, v zátvorke 95 % CI.*
 
 | Kategória (n pri h = 1) | h | VARX | TGCNSkip | ConvLSTM E1 | CNN-LSTM E1 |
 |---|---|---|---|---|---|
@@ -197,6 +212,10 @@ Tučne = p<sub>DM</sub> < 0,001; nevýznamné rozdiely majú uvedené p<sub>DM</
 | | 6 | 8,89 (7,5–10,8) | **8,41 (6,9–10,4)** | 8,51 (7,1–10,5) | 8,60 (7,1–10,5) |
 | Sneh (61) | 1 | **8,85 (6,9–11,2)** | 9,20 (7,0–11,8) | 9,54 (7,6–11,7) | 10,49 (7,7–13,5) |
 | | 6 | **9,88 (8,2–11,2)** | 10,98 (9,3–12,3) | 10,94 (9,5–12,0) | 10,84 (8,9–12,0) |
+
+![Obrázok 4.2](../results/figures/D/D2_mae_podla_pocasia.png)
+
+*Obrázok 4.2: MAE troch modelov a VARX podľa počasia v cieľovej hodine, foldy Q1–Q4, h = 1 a h = 6 (95 % CI).*
 
 * **Výhoda CNN-LSTM pred VARX je najväčšia za Jasna a pri slabom daždi** (h = 6: −0,56 a −0,57 min,
   CI pod nulou). Pri **strednom/silnom daždi** je rozdiel nevýznamný pri každom horizonte
@@ -212,6 +231,8 @@ Tučne = p<sub>DM</sub> < 0,001; nevýznamné rozdiely majú uvedené p<sub>DM</
   rozdiely nevýznamné.
 
 **CNN-LSTM E1 podľa letiska × počasia (H1)** – foldy, h = 1, MAE v min (95 % CI), za čiarkou počet hodín:
+
+*Tabuľka 4.9: CNN-LSTM E1 podľa letiska a počasia, foldy, h = 1 – MAE (min, 95 % CI), za čiarkou počet hodín.*
 
 | Letisko | Jasno | Dážď slabý | Dážď stredný/silný | Hmla |
 |---|---|---|---|---|
@@ -238,6 +259,8 @@ Tučne = p<sub>DM</sub> < 0,001; nevýznamné rozdiely majú uvedené p<sub>DM</
 
 **CNN-LSTM E2 − E1** (ΔMAE, 95 % CI; architektúra je rovnaká, 4.2):
 
+*Tabuľka 4.10: CNN-LSTM E2 − E1 – ΔMAE (min, 95 % CI).*
+
 | | h = 1 | h = 3 | h = 6 |
 |---|---|---|---|
 | hlavný test | +0,31 (0,21; 0,41) | +0,25 (0,13; 0,38) | +0,27 (0,12; 0,45) |
@@ -262,14 +285,16 @@ v regióne“ a ďalšie vstupy pri ≈ 5 800 tréningových oknách pridajú vi
 ktorý polohu zachová, je zlepšenie iba na foldoch a nemožno ho odlíšiť od náhody; či by počasie z okolia
 pomohlo modelu, ktorý vie, kde sa nachádza, by si vyžadovalo porovnanie s rovnakou architektúrou E1 a E2.
 
-## 4.7 Podhodnocovanie meškania (krok 6)
+## 4.7 Podhodnocovanie meškania
 
 (`cnnlstm_bias.csv`, `bias.py`; test nepoužitý)
 
 Na teste majú všetky tri neurónové modely záporný priemer chyby (CNN-LSTM E1: −3,0 / −3,5 / −3,9 min
-pri h = 1 / 3 / 6), ale medián chyby iba −0,6 až −0,9 min a nadhodnotia 44–47 % hodín (3.7). Otázka
-kroku 6 znela, či za podhodnocovanie môže Huberova strata alebo príliš rýchle učenie. Pustili sme tri
+pri h = 1 / 3 / 6), ale medián chyby iba −0,6 až −0,9 min a nadhodnotia 44–47 % hodín (3.7). Zostávalo
+overiť, či za podhodnocovanie môže Huberova strata alebo príliš rýchle učenie. Pustili sme tri
 behy CNN-LSTM E1 (seed 42, hlavné rozdelenie) a chybu merali na **validácii** (september–október):
+
+*Tabuľka 4.11: Behy CNN-LSTM E1 so stratou Huber, MAE a s nižším lr – chyba na validácii.*
 
 | Beh | strata | lr | najlepšia epocha | val. MAE | priemer chyby | medián chyby | nadhodnotené hodiny |
 |---|---|---|---|---|---|---|---|
@@ -299,6 +324,8 @@ behy CNN-LSTM E1 (seed 42, hlavné rozdelenie) a chybu merali na **validácii** 
   alebo chybu nad prahom – za cenu horšej MAE.
 
 ## 4.8 Prečo sa modely líšia: graf, mriežka a poradie priestoru a času
+
+*Tabuľka 4.12: Ako tri modely spracujú priestor a čas.*
 
 | | TGCNSkip | ConvLSTM | CNN-LSTM |
 |---|---|---|---|
@@ -345,6 +372,8 @@ behy CNN-LSTM E1 (seed 42, hlavné rozdelenie) a chybu merali na **validácii** 
 Verdikty pre CNN-LSTM sú z tejto kapitoly, pre TGCN a ConvLSTM odkaz na kapitolu 3. Finálnu tabuľku
 so spojením na analýzu preberá kapitola 5.
 
+*Tabuľka 4.13: Hypotézy H1–H8 pre všetky tri modely.*
+
 | # | Hypotéza (skrátene) | TGCN / TGCNSkip | ConvLSTM | CNN-LSTM |
 |---|---|---|---|---|
 | H1 | najťažší dážď v SFO, LAX a hmla v SEA | 3.7 | – | **platí** (dážď SFO 9,4–12,1, LAX 8,4–12,6, hmla SEA 11,0 vs. Jasno 5–6 min) |
@@ -364,8 +393,9 @@ so spojením na analýzu preberá kapitola 5.
 py -3.11 -m src.grid.build_grid               # X_grid.npy, X_grid_E2.npy (~5 s, nie sú v gite)
 py -3.11 -m src.models.cnn_lstm.tune          # ladenie 12 × E1/E2 -> cnnlstm_tuning.csv (~2 h na GPU)
 py -3.11 -m src.models.cnn_lstm.train --variant E1 E2 --split main Q1 Q2 Q3 Q4 --seeds 42 43 44   # 30 behov
-py -3.11 -m src.models.cnn_lstm.bias          # krok 6: Huber vs. MAE vs. lr 3e-4 -> cnnlstm_bias.csv (~15 min)
+py -3.11 -m src.models.cnn_lstm.bias          # Huber vs. MAE vs. lr 3e-4 -> cnnlstm_bias.csv (~15 min)
 py -3.11 -m src.models.cnn_lstm.compare       # všetky tabuľky D_* tejto kapitoly (~20 s)
+py -3.11 -m src.models.cnn_lstm.figures       # obrázky 4.1 a 4.2 -> results/figures/D/ (po compare)
 ```
 
 CNN-LSTM potrebuje navyše `keras` 3 a `torch` (backend `KERAS_BACKEND=torch` nastaví `model.py`).

@@ -60,9 +60,9 @@ v SFO, hmla v SEA) je jeho účinok veľký – a práve tieto hodiny sú pre v�
 
 ## 5.2 Ktorý model je najpresnejší pri akom počasí
 
-(`results/tables/D/D_porovnanie_pocasie.csv`, `D_rozdiely.csv`; 4.5, 3.8)
+(obr. 4.2, `results/tables/D/D_porovnanie_pocasie.csv`, `D_rozdiely.csv`; 4.5, 3.8)
 
-**MAE (min) podľa počasia v cieľovej hodine, foldy Q1–Q4, h = 1 / 3 / 6:**
+*Tabuľka 5.1: MAE (min) podľa počasia v cieľovej hodine, foldy Q1–Q4, h = 1 / 3 / 6.*
 
 | Počasie (hodín) | VARX | TGCN | ConvLSTM | CNN-LSTM | Najlepší |
 |---|---|---|---|---|---|
@@ -97,6 +97,8 @@ najbezpečnejší jednoduchý lineárny VARX – žiadny neurónový model ho ta
 Hypotézy sformulovala analýza (2.11). Verdikty pre TGCN sú z 3.6–3.8, pre ConvLSTM z 3.10–3.11, pre
 CNN-LSTM zo 4.3–4.7; v tabuľke sú iba najdôležitejšie čísla. „–“ znamená, že sa hypotéza modelu netýka.
 
+*Tabuľka 5.2: Verdikt hypotéz H1–H8 pre všetky tri modely.*
+
 | # | Hypotéza (skrátene) | TGCN | ConvLSTM | CNN-LSTM | Celkovo |
 |---|---|---|---|---|---|
 | H1 | najťažší dážď v SFO, LAX a hmla v SEA; hmla v LAX/SJC a PDX ľahké | **platí** (SFO dážď 9,1–10,9, SEA hmla 10,6 vs. Jasno 4,8–5,5; hmla v LAX 4,5 = Jasno; navyše ťažká hmla v SAN 8,3 vs. 5,8) | **platí** (SFO dážď 10,4–12,5, SEA hmla 10,8) | **platí** (SFO dážď 9,4–12,1, SEA hmla 11,0) | **platí** |
@@ -127,6 +129,8 @@ teste (`C_main_tgcnskip_H2_matice.csv`), pri H3 a H4 ΔMAE graf − A = I na fol
   signál letiska od susedov**.
 
 ## 5.4 Porovnanie troch modelov v skratke
+
+*Tabuľka 5.3: Porovnanie troch modelov v skratke.*
 
 | | TGCN (TGCNSkip) | ConvLSTM | CNN-LSTM |
 |---|---|---|---|
