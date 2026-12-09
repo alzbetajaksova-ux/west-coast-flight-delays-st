@@ -11,7 +11,7 @@ MAE v minútach pri h = 1 / 3 / 6. Ide o priemer predikcií 3 seedov na 4 štvr�
 
 | Model | Priestor | Parametre | MAE h = 1 / 3 / 6 |
 |---|---|---|---|
-| lineárny VARX (baseline) | – | 57 024 | 6,59 / 7,13 / 7,63 |
+| lineárny VARX (baseline) | – | 57 042 | 6,59 / 7,13 / 7,63 |
 | **TGCNSkip, graf letov** | graf 6 letísk | **12 635** | **5,67 / 6,50 / 6,92** |
 | ConvLSTM E1 | mriežka 17 × 9 | 381 155 | 6,16 / 6,80 / 7,22 |
 | CNN-LSTM E1 | mriežka 17 × 9 | 92 178 | 6,30 / 6,68 / 7,10 |
@@ -21,7 +21,7 @@ MAE v minútach pri h = 1 / 3 / 6. Ide o priemer predikcií 3 seedov na 4 štvr�
 * Štandardný TGCN je s grafom horší ako bez grafu (oversmoothing). Naša skip cesta (TGCNSkip) to opraví
   a je najlepší model.
 * ConvLSTM je lepší ako CNN-LSTM pri h = 1, CNN-LSTM pri h = 3–6.
-* Počasie z okolitých staníc (mriežka E2) nepomohlo ani jednému mriežkovému modelu.
+* Počasie z okolitých staníc (mriežka E2) celkovo nepomohlo ani jednému mriežkovému modelu.
 
 ## Prehľad na obhajobu
 

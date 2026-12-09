@@ -24,7 +24,7 @@ from src.data.graph import load_adj, station_coords
 # ========== spoločné pomôcky priestorovej analýzy
 # Spoločné pomôcky pre priestorovú analýzu (osoba B).
 #
-# Dáta berieme z panelu osoby A (src.analysis.temporal.common.panel), aby sa čísla zhodovali
+# Dáta berieme z panelu osoby A (src.analysis.common.panel), aby sa čísla zhodovali
 # s kapitolou 1. Výstupy idú do results/figures/analyza a results/tables/analyza.
 
 FIG = path("figures")

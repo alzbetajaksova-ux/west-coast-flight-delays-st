@@ -67,7 +67,7 @@ class WindowDataset:
         if mode == "grid":
             gpath = P / "X_grid.npy"
             if not gpath.exists():
-                raise FileNotFoundError(f"{gpath} neexistuje – mriežku stavia D (src/grid/build_grid.py).")
+                raise FileNotFoundError(f"{gpath} neexistuje – spusti python -m src.data.grid")
             G = np.load(gpath, mmap_mode="r")
             gs = P / "scaler_grid.json"
             if normalize and gs.exists():

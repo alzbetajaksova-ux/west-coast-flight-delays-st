@@ -1,6 +1,6 @@
 """Mriežka 17 × 9 pre ConvLSTM a CNN-LSTM (osoba D): X_grid*.npy a GridDataset.
 
-    python -m src.data.grid        # grid_index.json, X_grid.npy (E1), X_grid_e2.npy (E2), ~5 s
+    python -m src.data.grid        # grid_index.json, X_grid.npy (E1), X_grid_E2.npy (E2), ~5 s
 
 E1 = príznaky letísk v ich bunkách + časové príznaky; E2 = E1 + počasie z okolitých staníc.
 """

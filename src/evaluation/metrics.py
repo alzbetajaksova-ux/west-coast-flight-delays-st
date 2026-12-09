@@ -93,7 +93,7 @@ def metrics_table(p: dict, by=("horizon", "weather_cat"), reps: int | None = Non
 # ========== párové porovnanie modelov: bootstrap, Diebold–Mariano
 # Porovnanie modelov zo súborov preds_*.npz (osoba C, používa aj D).
 #
-# Nadväzuje na src/baselines/evaluate.py (A): formát súborov, MAE/RMSE + blokový bootstrap po dňoch.
+# Nadväzuje na časť vyššie: formát súborov, MAE/RMSE + blokový bootstrap po dňoch.
 # Tu pribúda to, čo treba na porovnanie DVOCH modelov:
 #
 #   * align(...)              – zarovná predikcie na spoločné t0 (rovnaké testovacie okná),
