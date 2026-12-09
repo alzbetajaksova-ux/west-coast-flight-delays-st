@@ -186,7 +186,7 @@ def best_hp(variant: str) -> dict:
 # 1 seed, výber podľa validačnej MAE. Test sa nečíta (save_test=False).
 #
 # Prvá konfigurácia sú predvolené hodnoty (2 × ConvLSTM2D(32, 5 × 5), dropout 0,2, lr 1e-3), ostatných 11
-# je náhodný výber z mriežky s pevným seedom – rovnaký postup ako src/models/cnn_lstm/tune.py.
+# je náhodný výber z mriežky s pevným seedom – rovnaký postup ako src/models/cnn_lstm.py.
 # L = 24 sa neladí (spoločné pre všetky modely). Hotové behy sa pri opätovnom spustení preskočia.
 #
 #     python -m src.models.convlstm tune                 # results/tables/modely/convlstm_tuning.csv

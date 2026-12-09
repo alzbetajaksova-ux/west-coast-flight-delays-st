@@ -182,7 +182,7 @@ def hypotheses(models: dict, tg: dict, tag: str, reps) -> None:
 #
 # Predpoklad: predikcie v results/preds/ (TGCN behy + baseline od A) a tabuľky z main_tgcn()
 # (hlavné rozdelenie aj --split folds). Štýl grafov a farby kategórií sú prevzaté od A
-# (src/analysis/temporal/common.py), aby kapitoly vyzerali jednotne.
+# (src/analysis/common.py), aby kapitoly vyzerali jednotne.
 #
 #   C2_oversmoothing.png         váha vlastného uzla v GCN, prínos grafu (vs. A = I), prínos skip cesty
 #   C5_priklad_sfo.png           skutočné vs. predikované meškanie v SFO počas dažďa (h = 1 a h = 3,

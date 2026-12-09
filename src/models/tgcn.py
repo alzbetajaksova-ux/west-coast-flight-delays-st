@@ -54,7 +54,7 @@ from src.evaluation.metrics import save_predictions
 # Variant skip=True (`TGCNSkip`, naša úprava – v správe označiť ako úpravu, nie štandardný TGCN):
 #     brány dostanú navyše vlastné príznaky uzla bez konvolúcie, [GCN(X_t, A) ‖ X_t ‖ H_{t-1}].
 # Dôvod: pri hustom grafe (adj_flights) normalizovaná konvolúcia D̂^{-1/2}(A+I)D̂^{-1/2} dá vlastnému
-# uzlu iba ≈ 1/5 váhy a jeho signál (posledné meškanie, aktuálne počasie) sa rozriedi susedmi
+# uzlu iba ≈ 0,3–0,45 váhy a jeho signál (posledné meškanie, aktuálne počasie) sa rozriedi susedmi
 # (oversmoothing). Skip cesta oddelí „čo sa deje u mňa“ od „čo sa deje u susedov“. Pri A = I je
 # skip variant ekvivalentný štandardnému (len redundantný vstup).
 
